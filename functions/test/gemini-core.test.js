@@ -78,3 +78,26 @@ test("App Check : surveillance par défaut, refus seulement en mode « enforce �
   assert.strictEqual(core.appCheckVerdict("off", false), "ok");
   assert.strictEqual(core.appCheckVerdict("nimporte", false), "signaler");
 });
+
+test("scan : points par zone et niveau, nettoyés et bornés", () => {
+  const req = core.validateRequest({ task: "skin", image: "QUJD" });
+  const body = core.buildGeminiBody(req, "gemini-2.5-flash");
+  assert.match(body.contents[0].parts[1].text, /"points":\[\{"probleme"/);
+  assert.match(body.contents[0].parts[1].text, /leger\|leger_modere\|modere\|marque/);
+  const brut = { skinType: "mixte", skinTypeLabel: "Mixte", confidence: "Moyenne", description: "d", concerns: [], advice: "a", prefilledConcerns: ["acne"],
+    points: [
+      { probleme: "Petites bosses en relief", zones: ["joues", "tempes", "machoire", "inconnue", "joues"], niveau: "modere", explication: "Pores obstrués.", preoccupation: "imperfections" },
+      { probleme: "Zone T brillante", zones: [], niveau: "leger_modere", explication: "x", preoccupation: "pirate" },
+      { probleme: "", zones: ["front"], niveau: "leger" },
+      { probleme: "Niveau inventé", zones: ["front"], niveau: "extreme" },
+      "texte", null, { probleme: "a", niveau: "leger" }, { probleme: "b", niveau: "leger" }, { probleme: "c", niveau: "leger" }
+    ] };
+  const r = core.sanitizeResult(req, JSON.stringify(brut));
+  assert.deepStrictEqual(r.points[0], { probleme: "Petites bosses en relief", zones: ["joues", "tempes", "machoire"], niveau: "modere", explication: "Pores obstrués.", preoccupation: "imperfections" });
+  assert.deepStrictEqual([r.points[1].zones, r.points[1].preoccupation], [["visage"], ""]);
+  assert.strictEqual(r.points.length, 4);
+  assert.ok(r.points.every((p) => p.probleme));
+  // Ancienne réponse sans « points » : liste vide, le reste inchangé
+  const ancien = core.sanitizeResult(req, JSON.stringify({ skinType: "grasse", skinTypeLabel: "Grasse", confidence: "Elevee", description: "d", concerns: ["pores"], advice: "a", prefilledConcerns: [] }));
+  assert.deepStrictEqual([ancien.skinType, ancien.points], ["grasse", []]);
+});

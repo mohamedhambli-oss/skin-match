@@ -211,6 +211,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* Icônes (Lucide, licence ISC — vendor/LICENSES.txt) : <i class=ic-nom></i>, dessinées dans la couleur du texte. */
 i[class^="ic-"]{display:inline-block;width:1em;height:1em;vertical-align:-.14em;flex-shrink:0;font-style:normal;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.ic-info{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='M12 16v-4' /%3E%3Cpath d='M12 8h.01' /%3E%3C/svg%3E")}
 .ic-check{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M20 6 9 17l-5-5' /%3E%3C/svg%3E")}
 .ic-apple{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z' /%3E%3Cpath d='M10 2c1 .5 2 2 2 5' /%3E%3C/svg%3E")}
 .ic-ban{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='m4.9 4.9 14.2 14.2' /%3E%3C/svg%3E")}
@@ -699,6 +700,32 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 .ro-tab{flex:1;padding:9px;border-radius:50px;border:1.5px solid var(--bdr);background:var(--surf);cursor:pointer;font-size:12px;font-weight:600;color:var(--mut);font-family:var(--sans)}
 .ro-tab.on{border-color:var(--acc);background:var(--blush);color:var(--acc2)}
 .ro-step{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.lum{border-radius:20px;padding:3px 9px;font-size:10px;font-weight:700;backdrop-filter:blur(4px);display:inline-flex;align-items:center;gap:4px}
+.lum-attente{background:rgba(0,0,0,.65);color:#fff}.lum-ok{background:#E3F1E4;color:#24582E}.lum-sombre,.lum-vive{background:#FDEBD3;color:#7A4A0E}
+.lum-conseil{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FDF4E3;color:#7A4A0E;font-size:12.5px;line-height:1.45}
+.scan-etapes{display:flex;flex-direction:column;gap:9px;max-width:260px;margin:16px auto 0;text-align:left}
+.scan-etape{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#8B6F5E}
+.se-rond{width:18px;height:18px;border-radius:50%;border:2px solid #EAD3CD;flex-shrink:0}
+.scan-etape.fait{color:#3D2B1F}.scan-etape.fait .se-rond{background:#5E8C6A;border-color:#5E8C6A}
+.sp-titre-section{font-family:var(--serif);font-size:21px;font-weight:700;color:#3D2B1F;margin:6px 0 10px}
+.sp-resume{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;background:#fff;border:1px solid #F0E4E0;margin-bottom:10px}
+.sp-schema{position:relative;width:96px;height:120px;flex-shrink:0}
+.sp-marq{position:absolute;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sp-resume-txt{font-size:12.5px;line-height:1.5;color:#6E5A50}
+.sp-carte{padding:14px;border-radius:16px;background:#fff;border:1px solid #F0E4E0;margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
+.sp-tete{display:flex;align-items:flex-start;gap:9px}
+.sp-num{width:22px;height:22px;flex-shrink:0;border-radius:50%;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sp-titre{flex:1;font-size:15px;font-weight:700;line-height:1.3;color:#3D2B1F}
+.sp-niv{flex-shrink:0;padding:3px 9px;border-radius:50px;font-size:10.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+.sp-jauge{display:flex;gap:4px}.sp-jauge span{flex:1;height:6px;border-radius:3px}
+.sp-zones{display:flex;flex-wrap:wrap;gap:6px}.sp-zones span{padding:3px 10px;border-radius:50px;background:#F6E9E6;color:#7A3F39;font-size:12px;font-weight:600}
+.sp-detail{border-top:1px solid #F0E4E0;padding-top:8px}
+.sp-detail summary{cursor:pointer;font-size:13px;font-weight:700;color:#A85A52;list-style:none}
+.sp-detail summary::-webkit-details-marker{display:none}
+.sp-detail p{font-size:13px;line-height:1.6;color:#5A4A42;margin:8px 0}
+.sp-piste{padding:9px 11px;border-radius:10px;background:#FDF4F1;font-size:12.5px;line-height:1.5;color:#5A4A42}
+.sp-avert{display:flex;gap:8px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:#fff;border:1px solid #F0E4E0;font-size:12px;line-height:1.5;color:#6E5A50;margin-bottom:8px}
+.sp-precoche{font-size:12.5px;line-height:1.45;color:#6E5A50;text-align:center;margin:6px 0 12px}
 .q2-note{font-size:12px;color:#8B6F5E;margin-top:12px;line-height:1.5}
 .carn-groupe{margin-bottom:14px}.carn-lbl{font-size:12px;font-weight:700;color:#6E5A50;margin-bottom:8px}
 .carn-ligne{display:flex;gap:12px}
@@ -1090,7 +1117,7 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
         <div style="position:absolute;bottom:12px;left:0;right:0;z-index:10">
           <!-- Badges conseils au-dessus des boutons -->
           <div style="display:flex;justify-content:center;gap:6px;margin-bottom:10px;pointer-events:none">
-            <span style="background:rgba(0,0,0,.65);color:#fff;border-radius:20px;padding:3px 9px;font-size:10px;font-weight:600;backdrop-filter:blur(4px)">Lumière</span>
+            <span id="scan-lumiere" class="lum lum-attente">Lumière…</span>
             <span style="background:rgba(0,0,0,.65);color:#fff;border-radius:20px;padding:3px 9px;font-size:10px;font-weight:600;backdrop-filter:blur(4px)">Face caméra</span>
             <span style="background:rgba(0,0,0,.65);color:#fff;border-radius:20px;padding:3px 9px;font-size:10px;font-weight:600;backdrop-filter:blur(4px)">Sans lunettes</span>
           </div>
@@ -1113,6 +1140,7 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
         </div>
       </div>
       <input type="file" id="scan-file-input" accept="image/*" style="display:none" onchange="handleScanFile(this)">
+      <div id="scan-lumiere-conseil" class="lum-conseil" style="display:none"><i class=ic-lightbulb></i><span></span></div>
     </div>
 
     <!-- Aperçu photo capturée -->
@@ -1147,6 +1175,7 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
       <div id="scan-loading" style="text-align:center;padding:24px;display:none">
         <div style="width:44px;height:44px;border:3px solid var(--rose);border-top-color:#C4726A;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px"></div>
         <div style="font-size:13px;color:var(--mut)" id="scan-loading-text"><span id="scan-analyzing-text">Analyse en cours...</span></div>
+        <div id="scan-etapes" class="scan-etapes"></div>
       </div>
       <!-- Résultats -->
       <div id="scan-analysis" style="display:none">
@@ -1166,6 +1195,8 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
             <div id="scan-concerns-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
           </div>
         </div>
+        <!-- Points repérés par zone (nouvelle analyse) -->
+        <div id="scan-points" style="display:none"></div>
         <!-- Message conseil -->
         <div id="scan-advice" style="background:#fff;border-radius:14px;border:1px solid var(--bdr);border-left:3px solid var(--acc);padding:14px;margin-bottom:16px;font-size:12px;line-height:1.6;color:var(--pri)"></div>
         <!-- Actions -->
@@ -4517,6 +4548,7 @@ function startCamera() {
         video.style.display = "block";
         video.style.transform = facingMode === "user" ? "scaleX(-1)" : "scaleX(1)";
         if (noCam) noCam.style.display = "none";
+        _lumiereDemarrer(video);
     })
     .catch(function(err) {
         console.log("Camera error:", err);
@@ -4526,6 +4558,7 @@ function startCamera() {
 }
 
 function stopCamera() {
+    if (typeof _lumiereArreter === 'function') _lumiereArreter();
     if (cameraStream) {
         cameraStream.getTracks().forEach(function(t) { t.stop(); });
         cameraStream = null;
@@ -4644,6 +4677,117 @@ function resetScan() {
     startCamera();
 }
 
+// ══════════ SCAN DU VISAGE : lumière en direct, analyse par zone ══════════
+var SCAN_ZONE_LIB = {
+  fr: { front: 'Front', zone_t: 'Zone T', nez: 'Nez', joues: 'Joues', tempes: 'Tempes', contour_yeux: 'Contour des yeux', menton: 'Menton', machoire: 'Long de la mâchoire', visage: 'Tout le visage' },
+  en: { front: 'Forehead', zone_t: 'T-zone', nez: 'Nose', joues: 'Cheeks', tempes: 'Temples', contour_yeux: 'Eye area', menton: 'Chin', machoire: 'Jawline', visage: 'Whole face' }
+};
+var SCAN_NIVEAU = {
+  leger:        { n: 1, fr: 'Léger', en: 'Mild', fond: '#F7EFE9', texte: '#6B4A32', point: '#E7B8A2', pointTexte: '#5A2E1E' },
+  leger_modere: { n: 2, fr: 'Léger à modéré', en: 'Mild to moderate', fond: '#FCEBDC', texte: '#7A4A0E', point: '#D98E4E', pointTexte: '#FFFFFF' },
+  modere:       { n: 3, fr: 'Modéré', en: 'Moderate', fond: '#F6DEDB', texte: '#8A2E26', point: '#B4544B', pointTexte: '#FFFFFF' },
+  marque:       { n: 4, fr: 'Marqué', en: 'Marked', fond: '#EFD0CC', texte: '#6E1F18', point: '#7E2A22', pointTexte: '#FFFFFF' }
+};
+// Position des points sur le schéma du visage (96 × 120)
+var SCAN_ZONE_POS = { front: [[38, 14]], zone_t: [[38, 32]], nez: [[38, 54]], joues: [[10, 58], [66, 58]], tempes: [[4, 32], [72, 32]],
+  contour_yeux: [[24, 40], [52, 40]], menton: [[38, 92]], machoire: [[14, 84], [62, 84]], visage: [[38, 70]] };
+
+// ── Lumière en direct : luminance moyenne du flux vidéo, deux fois par seconde ──
+var _lumMinuteur = null, _lumCanvas = null;
+function _lumiereDemarrer(video) {
+  _lumiereArreter();
+  _lumCanvas = _lumCanvas || document.createElement('canvas');
+  _lumCanvas.width = 24; _lumCanvas.height = 24;
+  var ctx = _lumCanvas.getContext('2d', { willReadFrequently: true });
+  _lumMinuteur = setInterval(function () {
+    if (!video || !video.videoWidth) return;
+    try {
+      // Centre de l'image (le visage), pas les bords
+      var w = video.videoWidth, h = video.videoHeight, c = Math.min(w, h) * 0.6;
+      ctx.drawImage(video, (w - c) / 2, (h - c) / 2, c, c, 0, 0, 24, 24);
+      var d = ctx.getImageData(0, 0, 24, 24).data, somme = 0;
+      for (var i = 0; i < d.length; i += 4) somme += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      _lumiereAfficher(somme / (d.length / 4));
+    } catch (e) {}
+  }, 500);
+}
+function _lumiereArreter() { clearInterval(_lumMinuteur); _lumMinuteur = null; }
+function _lumiereEtat(lum) { return lum < 60 ? 'sombre' : lum > 215 ? 'vive' : 'ok'; }
+function _lumiereAfficher(lum) {
+  var etat = _lumiereEtat(lum), en = LANG === 'en';
+  var b = document.getElementById('scan-lumiere'), o = document.getElementById('oval-border'), cons = document.getElementById('scan-lumiere-conseil');
+  if (b) {
+    b.className = 'lum lum-' + etat;
+    b.innerHTML = (etat === 'sombre' ? '<i class=ic-moon></i> ' + (en ? 'Too dark' : 'Trop sombre') : etat === 'vive' ? '<i class=ic-sun></i> ' + (en ? 'Too bright' : 'Trop lumineux') : '<i class=ic-sun></i> ' + (en ? 'Good light' : 'Lumière correcte'));
+  }
+  if (o) o.setAttribute('stroke', etat === 'ok' ? '#7BC48A' : '#E0A458');
+  if (cons) {
+    cons.style.display = etat === 'ok' ? 'none' : 'flex';
+    cons.querySelector('span').textContent = etat === 'sombre'
+      ? (en ? 'Face a window or turn on a light in front of you. Avoid backlight.' : 'Place-toi face à une fenêtre, ou allume une lumière devant toi. Évite le contre-jour.')
+      : (en ? 'Too much light: step out of direct sunlight.' : 'Trop de lumière : sors du soleil direct.');
+  }
+  window._scanLumiere = etat;
+}
+
+// ── Zones « en cours d'analyse » pendant l'attente ──
+var _scanEtapesMin = [];
+function _scanEtapesDemarrer() {
+  _scanEtapesArreter();
+  var en = LANG === 'en', z = en ? ['Forehead and T-zone', 'Cheeks', 'Eye area', 'Chin and jawline'] : ['Front et zone T', 'Joues', 'Contour des yeux', 'Menton et mâchoire'];
+  var box = document.getElementById('scan-etapes'); if (!box) return;
+  box.innerHTML = z.map(function (t, i) { return '<div class="scan-etape" data-i="' + i + '"><span class="se-rond"></span>' + t + '</div>'; }).join('');
+  z.forEach(function (t, i) { _scanEtapesMin.push(setTimeout(function () { var e = box.querySelector('[data-i="' + i + '"]'); if (e) e.classList.add('fait'); }, 900 + i * 1100)); });
+}
+function _scanEtapesArreter(toutes) {
+  _scanEtapesMin.forEach(clearTimeout); _scanEtapesMin = [];
+  if (toutes) document.querySelectorAll('#scan-etapes .scan-etape').forEach(function (e) { e.classList.add('fait'); });
+}
+
+// Ingrédients que la routine privilégiera pour une préoccupation (sans jamais citer un actif déconseillé)
+function _scanPisteRoutine(preoc) {
+  if (!preoc || typeof FICHE_PREOC === 'undefined' || !FICHE_PREOC[preoc]) return '';
+  var en = LANG === 'en';
+  var ingr = FICHE_PREOC[preoc].filter(function (k) { return FICHE_INGR[k] && FICHE_INGR[k].grossesse !== false; }).slice(0, 2)
+    .map(function (k) { var n = en ? FICHE_INGR[k].en : FICHE_INGR[k].fr; return /^[A-Z][a-z]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n; });
+  if (!ingr.length) return '';
+  return en ? 'In your routine: we will favour products with ' + ingr.join(' or ') + '.' : 'Dans ta routine : on privilégiera des soins à base de ' + ingr.join(' ou de ') + '.';
+}
+
+// « Ce qu'on a repéré » : schéma du visage + une carte par point (niveau, zones, explication dépliable)
+function scanPointsHtml(points) {
+  var en = LANG === 'en', L = en ? 'en' : 'fr';
+  var marqueurs = [], dejaPlaces = {};
+  points.forEach(function (p, i) {
+    var niv = SCAN_NIVEAU[p.niveau] || SCAN_NIVEAU.leger;
+    (SCAN_ZONE_POS[p.zones[0]] || SCAN_ZONE_POS.visage).forEach(function (pos) {
+      var cle = pos.join(','), dec = (dejaPlaces[cle] = (dejaPlaces[cle] || 0) + 1) - 1;
+      marqueurs.push('<span class="sp-marq" style="left:' + (pos[0] + dec * 14) + 'px;top:' + pos[1] + 'px;background:' + niv.point + ';color:' + niv.pointTexte + '">' + (i + 1) + '</span>');
+    });
+  });
+  var schema = '<div class="sp-schema"><svg width="96" height="120" viewBox="0 0 96 120" fill="none" aria-hidden="true"><ellipse cx="48" cy="60" rx="38" ry="52" fill="#F6E9E6" stroke="#D9BDB6" stroke-width="2"></ellipse>' +
+    '<path d="M30 48c5-3 10-3 13 0M53 48c3-3 8-3 13 0M48 54v16M41 84c5 3 9 3 14 0" stroke="#C49A90" stroke-width="2" stroke-linecap="round"></path></svg>' + marqueurs.join('') + '</div>';
+  var cartes = points.map(function (p, i) {
+    var niv = SCAN_NIVEAU[p.niveau] || SCAN_NIVEAU.leger, piste = _scanPisteRoutine(p.preoccupation);
+    var jauge = [1, 2, 3, 4].map(function (k) { return '<span style="background:' + (k <= niv.n ? SCAN_NIVEAU[['', 'leger', 'leger_modere', 'modere', 'marque'][k]].point : '#F0E4E0') + '"></span>'; }).join('');
+    return '<div class="sp-carte">' +
+      '<div class="sp-tete"><span class="sp-num" style="background:' + niv.point + ';color:' + niv.pointTexte + '">' + (i + 1) + '</span>' +
+      '<div class="sp-titre">' + _escHtml(p.probleme) + '</div>' +
+      '<span class="sp-niv" style="background:' + niv.fond + ';color:' + niv.texte + '">' + (en ? niv.en : niv.fr) + '</span></div>' +
+      '<div class="sp-jauge" role="img" aria-label="' + (en ? 'Level ' : 'Niveau ') + niv.n + ' / 4">' + jauge + '</div>' +
+      '<div class="sp-zones">' + p.zones.map(function (z) { return '<span>' + _escHtml(SCAN_ZONE_LIB[L][z] || z) + '</span>'; }).join('') + '</div>' +
+      ((p.explication || piste) ? '<details class="sp-detail"><summary>' + (en ? 'See the explanation' : 'Voir l\'explication') + '</summary>' +
+        (p.explication ? '<p>' + _escHtml(p.explication) + '</p>' : '') + (piste ? '<div class="sp-piste">' + _escHtml(piste) + '</div>' : '') + '</details>' : '') +
+      '</div>';
+  }).join('');
+  return '<div class="sp-titre-section">' + (en ? 'What we spotted' : 'Ce qu\'on a repéré') + '</div>' +
+    '<div class="sp-resume">' + schema + '<div class="sp-resume-txt">' + (en ? points.length + ' point(s) spotted. The numbers match the cards below.' : points.length + ' point(s) repéré(s). Les numéros renvoient aux cartes ci-dessous.') + '</div></div>' +
+    cartes +
+    '<div class="sp-avert"><i class=ic-info></i> <span>' + (en ? 'AI estimate from a photo, not a diagnosis. An inflamed spot, a lesion or a mole that changes: show it to a pharmacist or a doctor.'
+      : 'Estimation par intelligence artificielle à partir d\'une photo, pas un diagnostic. Un bouton qui s\'enflamme, une lésion ou un grain de beauté qui change : montre-le à un pharmacien ou un médecin.') + '</span></div>' +
+    '<p class="sp-precoche">' + (en ? 'These points will be pre-selected in the « skin concerns » step: you can change them.' : 'Ces points seront pré-cochés à l\'étape « Tes problèmes de peau » : tu pourras les modifier.') + '</p>';
+}
+
 function analyzeSkin() {
     if (!scanBase64) return;
     var isEN = LANG === "en";
@@ -4651,7 +4795,7 @@ function analyzeSkin() {
     if (!window._currentUser) { _showLoginRequired('scan'); return; }
     if (!hasAiConsent()) { askAiConsent(analyzeSkin); return; }
     if (!_canScan('skin')) { _showScanPaywall('skin'); return; }
-    document.getElementById("scan-product-result").style.display = "block";
+    document.getElementById("scan-result").style.display = "block";
     document.getElementById("scan-loading").style.display = "block";
     document.getElementById("scan-analysis").style.display = "none";
     document.getElementById("scan-btn").disabled = true;
@@ -4659,7 +4803,9 @@ function analyzeSkin() {
     var prev = document.getElementById("scan-error-msg");
     if (prev) prev.style.display = "none";
 
+    _scanEtapesDemarrer();
     _aiCall("skin", { image: scanBase64, lang: isEN ? "en" : "fr" }).then(function(res) {
+        _scanEtapesArreter(true);
         if (!res || res.error || !res.skinType) { _showScanError(res && res.error, isEN); return; }
         _incrementScan("skin"); scanResult = res;
         showScanResult(res);
@@ -4694,14 +4840,19 @@ function showScanResult(a) {
     document.getElementById("scan-btn-text").textContent = LANG === "en" ? "Analyze my skin" : "Analyser ma peau";
 
     var icons = { seche:"", dry:"", grasse:"", oily:"", mixte:"<i class=ic-contrast></i>", combination:"<i class=ic-contrast></i>", normale:"", normal:"", sensible:"<i class=ic-flower-2></i>", sensitive:"<i class=ic-flower-2></i>" };
-    document.getElementById("scan-type-icon").textContent = icons[a.skinType] || "";
+    document.getElementById("scan-type-icon").innerHTML = icons[a.skinType] || "";
     document.getElementById("scan-type-label").textContent = a.skinTypeLabel || a.skinType;
-    document.getElementById("scan-confidence").textContent = (LANG === "en" ? "Confidence: " : "Confiance : ") + a.confidence;
+    document.getElementById("scan-confidence").textContent = (LANG === "en" ? "Confidence: " + ({ High: "high", Medium: "medium", Low: "low" }[a.confidence] || a.confidence) : "Confiance : " + ({ High: "élevée", Medium: "moyenne", Low: "faible" }[a.confidence] || a.confidence));
     document.getElementById("scan-description").textContent = a.description;
     document.getElementById("scan-advice").textContent = "" + a.advice;
     var rep = document.getElementById("scan-report-btn"); if (rep) rep.textContent = LANG === "en" ? "Report a problem with this analysis" : "Signaler un problème avec cette analyse";
 
-    if (a.concerns && a.concerns.length > 0) {
+    var pts = document.getElementById("scan-points");
+    if (pts) {
+        if (Array.isArray(a.points) && a.points.length) { pts.innerHTML = scanPointsHtml(a.points); pts.style.display = "block"; }
+        else { pts.innerHTML = ""; pts.style.display = "none"; }
+    }
+    if (a.concerns && a.concerns.length > 0 && !(Array.isArray(a.points) && a.points.length)) {
         document.getElementById("scan-concerns-wrap").style.display = "block";
         document.getElementById("scan-concerns-list").innerHTML = a.concerns.map(function(c) {
             return "<span style=\"background:#FDF0E6;color:#8B6F47;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600\">" + _escHtml(c) + "</span>";
@@ -4728,6 +4879,9 @@ function applyScanResult() {
         var valid = ["acne","taches","rides","pores","rougeurs","cernes","eclat","deshydratation","imperfections","sensibilite"];
         ST.concerns = scanResult.prefilledConcerns.filter(function(c) { return valid.indexOf(c) !== -1; });
     }
+    (scanResult.points || []).forEach(function (p) {
+        if (p.preoccupation && ["acne","taches","rides","pores","rougeurs","cernes","eclat","deshydratation","imperfections","sensibilite"].indexOf(p.preoccupation) > -1 && ST.concerns.indexOf(p.preoccupation) === -1) ST.concerns.push(p.preoccupation);
+    });
     initQuestions();
     go("q2");
     setTimeout(function() {

@@ -14,6 +14,10 @@ const ALLERGY_LABELS = ["Parfums / Fragrances", "Parabènes", "Alcool", "Sulfate
   "Linalool", "Géraniol", "Citronellol", "Citral", "Eugénol", "Coumarine", "Lanoline", "Propylène Glycol",
   "Bisabolol", "Oxybenzone (filtre UV)", "Octocrylène (filtre UV)"];
 
+// Scan du visage : points repérés par zone, avec un niveau.
+const SCAN_ZONES = ["front", "zone_t", "nez", "joues", "tempes", "contour_yeux", "menton", "machoire", "visage"];
+const SCAN_NIVEAUX = ["leger", "leger_modere", "modere", "marque"];
+
 const SKIN_TYPES = ["seche", "grasse", "mixte", "normale", "sensible",
   "dry", "oily", "combination", "normal", "sensitive"];
 
@@ -69,12 +73,21 @@ function buildGeminiBody(req, model) {
       generationConfig: { maxOutputTokens: 200, temperature: 0.1, responseMimeType: "application/json", ...thinkingConfig(model) }
     };
   }
+  // « points » : ce qui est visible, zone par zone, avec un niveau (léger → marqué). Observations
+  // cosmétiques seulement : jamais de nom de maladie ni de diagnostic.
+  const points = '"points":[{"probleme":"' + (req.lang === "en" ? 'short visible observation, e.g. small raised bumps' : 'observation visible et courte, ex. petites bosses en relief') +
+    '","zones":["' + SCAN_ZONES.join("|") + '"],"niveau":"' + SCAN_NIVEAUX.join("|") + '","explication":"' +
+    (req.lang === "en" ? '1-2 sentences, cosmetic wording, no disease names' : '1 à 2 phrases, vocabulaire cosmétique, aucun nom de maladie') +
+    '","preoccupation":"' + CONCERN_IDS.join("|") + '"}]';
+  const regles = req.lang === "en"
+    ? ' List at most 4 points, most visible first; an empty list if nothing stands out. Only describe what is visible on the photo. If the photo is unusable (blurry, too dark, no face), set "confidence":"Low" and "points":[].'
+    : ' Liste au plus 4 points, du plus visible au moins visible ; une liste vide si rien ne ressort. Décris seulement ce qui est visible sur la photo. Si la photo est inutilisable (floue, trop sombre, pas de visage), mets "confidence":"Faible" et "points":[].';
   const prompt = req.lang === "en"
-    ? 'You are a skincare advisor (not a doctor; never give a diagnosis). Analyze this face photo and respond ONLY with a JSON object: {"skinType":"dry|oily|combination|normal|sensitive","skinTypeLabel":"string","confidence":"High|Medium|Low","description":"2-3 sentences about the skin","concerns":["concern1"],"advice":"one tip","prefilledConcerns":["' + CONCERN_IDS.join("|") + '"]}'
-    : 'Tu es un conseiller skincare (pas un médecin ; ne pose jamais de diagnostic). Analyse cette photo de visage et réponds UNIQUEMENT avec un objet JSON : {"skinType":"seche|grasse|mixte|normale|sensible","skinTypeLabel":"string","confidence":"Elevee|Moyenne|Faible","description":"2-3 phrases sur la peau","concerns":["probleme1"],"advice":"un conseil","prefilledConcerns":["' + CONCERN_IDS.join("|") + '"]}';
+    ? 'You are a skincare advisor (not a doctor; never give a diagnosis). Analyze this face photo and respond ONLY with a JSON object: {"skinType":"dry|oily|combination|normal|sensitive","skinTypeLabel":"string","confidence":"High|Medium|Low","description":"2-3 sentences about the skin","concerns":["concern1"],"advice":"one tip","prefilledConcerns":["' + CONCERN_IDS.join("|") + '"],' + points + '}.' + regles
+    : 'Tu es un conseiller skincare (pas un médecin ; ne pose jamais de diagnostic). Analyse cette photo de visage et réponds UNIQUEMENT avec un objet JSON : {"skinType":"seche|grasse|mixte|normale|sensible","skinTypeLabel":"string","confidence":"Elevee|Moyenne|Faible","description":"2-3 phrases sur la peau","concerns":["probleme1"],"advice":"un conseil","prefilledConcerns":["' + CONCERN_IDS.join("|") + '"],' + points + '}.' + regles;
   return {
     contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: req.image } }, { text: prompt }] }],
-    generationConfig: { maxOutputTokens: 800, temperature: 0.1, responseMimeType: "application/json", ...thinkingConfig(model) }
+    generationConfig: { maxOutputTokens: 1200, temperature: 0.1, responseMimeType: "application/json", ...thinkingConfig(model) }
   };
 }
 
@@ -112,7 +125,16 @@ function sanitizeResult(req, text) {
     description: str(data.description, 500),
     concerns: Array.isArray(data.concerns) ? data.concerns.filter((c) => typeof c === "string").slice(0, 6).map((c) => c.slice(0, 60)) : [],
     advice: str(data.advice, 300),
-    prefilledConcerns: Array.isArray(data.prefilledConcerns) ? data.prefilledConcerns.filter((c) => CONCERN_IDS.includes(c)) : []
+    prefilledConcerns: Array.isArray(data.prefilledConcerns) ? data.prefilledConcerns.filter((c) => CONCERN_IDS.includes(c)) : [],
+    // Nouveau (les anciennes versions de l'app l'ignorent) : points repérés par zone, avec un niveau
+    points: Array.isArray(data.points) ? data.points.map((p) => {
+      if (!p || typeof p !== "object") return null;
+      const zones = Array.isArray(p.zones) ? [...new Set(p.zones.filter((z) => SCAN_ZONES.includes(z)))].slice(0, 4) : [];
+      const probleme = str(p.probleme, 80).trim();
+      if (!probleme || !SCAN_NIVEAUX.includes(p.niveau)) return null;
+      return { probleme, zones: zones.length ? zones : ["visage"], niveau: p.niveau, explication: str(p.explication, 320).trim(),
+               preoccupation: CONCERN_IDS.includes(p.preoccupation) ? p.preoccupation : "" };
+    }).filter(Boolean).slice(0, 4) : []
   };
 }
 
