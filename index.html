@@ -712,6 +712,13 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 .ro-tab{flex:1;padding:9px;border-radius:50px;border:1.5px solid var(--bdr);background:var(--surf);cursor:pointer;font-size:12px;font-weight:600;color:var(--mut);font-family:var(--sans)}
 .ro-tab.on{border-color:var(--acc);background:var(--blush);color:var(--acc2)}
 .ro-step{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.q2-note{font-size:12px;color:#8B6F5E;margin-top:12px;line-height:1.5}
+.carn-groupe{margin-bottom:14px}.carn-lbl{font-size:12px;font-weight:700;color:#6E5A50;margin-bottom:8px}
+.carn-ligne{display:flex;gap:12px}
+.carn{width:52px;height:52px;border-radius:50%;border:2px solid #EDD9D4;cursor:pointer;padding:0}
+.carn.on{border:3px solid #A85A52;box-shadow:0 0 0 3px #FBEAE6}
+.carn-nsp{margin-top:4px;height:44px;padding:0 16px;border-radius:50px;border:1.5px dashed #E3CFC9;background:transparent;font-family:inherit;font-size:14px;color:#6E5A50;cursor:pointer}
+.carn-nsp.on{border-style:solid;border-color:#C4726A;background:#FBEAE6;color:#3D2B1F}
 .ro-bloc{margin-bottom:6px}.ro-bloc+.ro-bloc{border-top:1px solid var(--bdr);padding-top:12px;margin-top:4px}
 .ro-bloc-t{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--acc2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
 .intro-routine{font-size:13.5px;line-height:1.55;color:var(--pri);background:#fff;border:1px solid var(--bdr);border-left:3px solid #C4726A;border-radius:12px;padding:12px 14px;margin:0 0 14px}
@@ -1221,8 +1228,8 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 <div id="sc-q1" class="hidden">
   <div class="topbar"><button class="btn-back" onclick="go('welcome')">← Retour</button><div class="logo"><div class="logo-icon">SM</div>Skin<span>Match</span></div><button onclick="changeLangRegion()" style="background:rgba(196,114,106,.12);border:1px solid rgba(196,114,106,.25);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;color:#C4726A;cursor:pointer;font-family:'Outfit',sans-serif">Lang</button></div>
   <div class="content">
-    <div class="progress"><div class="progress-info"><div class="progress-pct">20%</div><div class="progress-step-txt">Etape 1 / 5</div></div><div class="progress-track"><div class="progress-fill" style="width:20%"></div></div><div class="progress-dots"><div class="pd on"></div><div class="pd "></div><div class="pd "></div><div class="pd "></div><div class="pd "></div></div></div>
-    <div class="step-lbl" id="step-lbl-1">Étape 1 / 5</div>
+    <div class="progress"><div class="progress-info"><div class="progress-pct">13%</div><div class="progress-step-txt">Étape 1 / 8</div></div><div class="progress-track"><div class="progress-fill" style="width:13%"></div></div><div class="progress-dots"><div class="pd on"></div><div class="pd "></div><div class="pd "></div><div class="pd "></div><div class="pd "></div></div></div>
+    <div class="step-lbl" id="step-lbl-1">Étape 1 / 8</div>
     <h2 id="q1-title">Type de peau</h2><p class="sub" id="q1-sub">Choisis celui qui te correspond le mieux.</p>
     <div id="q1-opts"></div>
     <button class="btn-p" id="q1-next" disabled onclick="go('q2')" style="margin-top:14px">Continuer</button>
@@ -1250,28 +1257,33 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 
 <!-- ══ Q2 : ÂGE ══ -->
 <div id="sc-q2" class="hidden">
-  <div class="topbar"><button class="btn-back" onclick="go('q1')">← Retour</button><div class="logo"><div class="logo-icon">SM</div>Skin<span>Match</span></div></div>
+  <div class="topbar"><button class="btn-back" onclick="q2Precedent()">← Retour</button><div class="logo"><div class="logo-icon">SM</div>Skin<span>Match</span></div></div>
   <div class="content">
-    <div class="progress"><div class="progress-info"><div class="progress-pct">40%</div><div class="progress-step-txt">Etape 2 / 5</div></div><div class="progress-track"><div class="progress-fill" style="width:40%"></div></div><div class="progress-dots"><div class="pd done"></div><div class="pd on"></div><div class="pd "></div><div class="pd "></div><div class="pd "></div></div></div>
-    <div class="step-lbl" id="step-lbl-2">Étape 2 / 5</div>
-    <h2 id="q2-title">Votre profil</h2><p class="sub" id="q2-sub">Ces informations affinent les conseils — et écartent les actifs déconseillés dans ta situation.</p>
-    <div id="q2-opts"></div>
+    <div class="progress"><div class="progress-info"><div class="progress-pct" id="q2-pct">25%</div><div class="progress-step-txt" id="q2-steptxt">Étape 2 / 8</div></div><div class="progress-track"><div class="progress-fill" id="q2-fill" style="width:25%"></div></div></div>
+    <div class="step-lbl" id="step-lbl-2">Étape 2 / 8</div>
 
-    <!-- Grossesse / allaitement : détermine l'exclusion d'actifs contre-indiqués -->
-    <div style="margin-top:22px">
-      <div style="font-size:13px;font-weight:700;color:#3D2B1F;margin-bottom:4px" id="q2-preg-title">Êtes-vous enceinte ou allaitante ?</div>
-      <p style="font-size:11.5px;color:#8B6F5E;margin-bottom:10px" id="q2-preg-sub">Certains actifs sont déconseillés pendant la grossesse et l'allaitement. Nous les écartons automatiquement.</p>
+    <!-- Une question par écran : sexe, âge, grossesse (pas pour un homme), carnation -->
+    <div class="q2-etape" data-etape="sexe">
+      <h2 id="q2-sexe-title">Tu es…</h2><p class="sub" id="q2-sexe-sub">Le rasage, la quantité de sébum et l'épaisseur de la peau changent les besoins de la routine.</p>
+      <div id="q2-sexe-opts"></div>
+      <p class="q2-note" id="q2-sexe-note">Sert uniquement à adapter tes conseils. Jamais partagé.</p>
+    </div>
+    <div class="q2-etape" data-etape="age" style="display:none">
+      <h2 id="q2-title">Quel âge as-tu ?</h2><p class="sub" id="q2-sub">La peau n'a pas les mêmes besoins à 20 ans et à 45 ans : renouvellement, hydratation, fermeté.</p>
+      <div id="q2-opts"></div>
+    </div>
+    <div class="q2-etape" data-etape="grossesse" style="display:none">
+      <h2 id="q2-preg-title">Es-tu enceinte ou allaites-tu ?</h2>
+      <p class="sub" id="q2-preg-sub">Certains actifs sont déconseillés pendant la grossesse et l'allaitement. On les écarte automatiquement.</p>
       <div id="q2-preg-opts"></div>
     </div>
-
-    <!-- Phototype : conditionne le conseil taches / solaire -->
-    <div style="margin-top:22px">
-      <div style="font-size:13px;font-weight:700;color:#3D2B1F;margin-bottom:4px" id="q2-photo-title">Votre carnation</div>
-      <p style="font-size:11.5px;color:#8B6F5E;margin-bottom:10px" id="q2-photo-sub">Les taches et la protection solaire ne se traitent pas de la même façon selon la carnation.</p>
+    <div class="q2-etape" data-etape="carnation" style="display:none">
+      <h2 id="q2-photo-title">Ta carnation</h2>
+      <p class="sub" id="q2-photo-sub">Regarde l'intérieur de ton bras, en haut, à la lumière du jour. Les taches et la protection solaire ne se traitent pas de la même façon selon la carnation.</p>
       <div id="q2-photo-opts"></div>
     </div>
 
-    <button class="btn-p" id="q2-next" disabled onclick="go('q3')" style="margin-top:18px">Continuer</button>
+    <button class="btn-p" id="q2-next" disabled onclick="q2Suivant()" style="margin-top:18px">Continuer</button>
   </div>
 </div>
 
@@ -1279,8 +1291,8 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 <div id="sc-q3" class="hidden">
   <div class="topbar"><button class="btn-back" onclick="go('q2')">← Retour</button><div class="logo"><div class="logo-icon">SM</div>Skin<span>Match</span></div></div>
   <div class="content">
-    <div class="progress"><div class="progress-info"><div class="progress-pct">60%</div><div class="progress-step-txt">Etape 3 / 5</div></div><div class="progress-track"><div class="progress-fill" style="width:60%"></div></div><div class="progress-dots"><div class="pd done"></div><div class="pd done"></div><div class="pd on"></div><div class="pd "></div><div class="pd "></div></div></div>
-    <div class="step-lbl" id="step-lbl-3">Étape 3 / 5</div>
+    <div class="progress"><div class="progress-info"><div class="progress-pct">75%</div><div class="progress-step-txt">Étape 6 / 8</div></div><div class="progress-track"><div class="progress-fill" style="width:75%"></div></div><div class="progress-dots"><div class="pd done"></div><div class="pd done"></div><div class="pd on"></div><div class="pd "></div><div class="pd "></div></div></div>
+    <div class="step-lbl" id="step-lbl-3">Étape 6 / 8</div>
     <h2 id="q3-title">Tes problèmes de peau</h2><p class="sub" id="q3-sub">Sélectionne tout ce qui te concerne.</p>
     <div id="q3-concerns" class="chips"></div>
     <div class="step-lbl" style="margin-bottom:10px">Allergies / Ingrédients à éviter</div>
@@ -1293,8 +1305,8 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 <div id="sc-q4" class="hidden">
   <div class="topbar"><button class="btn-back" onclick="go('q3')">← Retour</button><div class="logo"><div class="logo-icon">SM</div>Skin<span>Match</span></div></div>
   <div class="content">
-    <div class="progress"><div class="progress-info"><div class="progress-pct">80%</div><div class="progress-step-txt">Etape 4 / 5</div></div><div class="progress-track"><div class="progress-fill" style="width:80%"></div></div><div class="progress-dots"><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd on"></div><div class="pd "></div></div></div>
-    <div class="step-lbl" id="step-lbl-4">Étape 4 / 5</div>
+    <div class="progress"><div class="progress-info"><div class="progress-pct">88%</div><div class="progress-step-txt">Étape 7 / 8</div></div><div class="progress-track"><div class="progress-fill" style="width:88%"></div></div><div class="progress-dots"><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd on"></div><div class="pd "></div></div></div>
+    <div class="step-lbl" id="step-lbl-4">Étape 7 / 8</div>
     <h2 id="q4-title">Votre budget</h2><p class="sub" id="q4-sub">Par produit, en moyenne.</p>
     <div id="q4-opts"></div>
     <button class="btn-p" id="q4-next" disabled onclick="go('q5')" style="margin-top:10px">Continuer</button>
@@ -1305,8 +1317,8 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 <div id="sc-q5" class="hidden">
   <div class="topbar"><button class="btn-back" onclick="go('q4')">← Retour</button><div class="logo"><div class="logo-icon">SM</div>Skin<span>Match</span></div></div>
   <div class="content">
-    <div class="progress"><div class="progress-info"><div class="progress-pct">100%</div><div class="progress-step-txt">Etape 5 / 5</div></div><div class="progress-track"><div class="progress-fill" style="width:100%"></div></div><div class="progress-dots"><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd on"></div></div></div>
-    <div class="step-lbl" id="step-lbl-5">Étape 5 / 5</div>
+    <div class="progress"><div class="progress-info"><div class="progress-pct">100%</div><div class="progress-step-txt">Étape 8 / 8</div></div><div class="progress-track"><div class="progress-fill" style="width:100%"></div></div><div class="progress-dots"><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd on"></div></div></div>
+    <div class="step-lbl" id="step-lbl-5">Étape 8 / 8</div>
     <h2 id="q5-title">Type de routine</h2><p class="sub" id="q5-sub">Selon le temps que vous souhaitez y consacrer.</p>
     <div id="q5-opts"></div>
     <button class="btn-p" id="q5-next" disabled onclick="doGenerate()" style="margin-top:10px">Générer ma routine</button>
@@ -1918,7 +1930,7 @@ const T = {
     btn_register:"Créer un compte",btn_login:"Se connecter",btn_guest:"Continuer sans compte",
     legal:"En continuant, vous acceptez nos conditions d'utilisation.",or:"ou",
     q1_title:"Type de peau",q1_sub:"Choisis celui qui te correspond.",
-    q2_title:"Votre tranche d'âge",q2_sub:"L'âge nous aide à affiner les conseils — pas à changer ta routine.",
+    q2_title:"Quel âge as-tu ?",q2_sub:"La peau n'a pas les mêmes besoins à 20 ans et à 45 ans : renouvellement, hydratation, fermeté.",
     q3_title:"Tes problèmes de peau",q3_sub:"Sélectionne tout ce qui te concerne.",
     q3_allergies:"Allergies / Ingrédients à éviter",
     q4_title:"Votre budget",q4_sub:"Par produit, en moyenne.",
@@ -2019,7 +2031,7 @@ const T = {
     btn_register:"Create an account",btn_login:"Sign in",btn_guest:"Continue without account",
     legal:"By continuing, you agree to our terms of use.",or:"or",
     q1_title:"Skin type",q1_sub:"Choose the one that best describes your skin.",
-    q2_title:"Your age group",q2_sub:"Age helps refine our advice — not change your routine.",
+    q2_title:"How old are you?",q2_sub:"Skin needs change between 20 and 45: renewal, hydration, firmness.",
     q3_title:"Your skin concerns",q3_sub:"Select everything that applies to you.",
     q3_allergies:"Allergies / Ingredients to avoid",
     q4_title:"Your budget",q4_sub:"Per product, on average.",
@@ -3700,7 +3712,7 @@ function isPregnancySafe(key) {
 const ST={
   screen:'lang',user:null,
   skinType:null,ageGroup:null,
-  pregnancy:null,phototype:null,
+  pregnancy:null,phototype:null,sexe:null,
   concerns:[],allergies:[],
   budget:null,routine:null,
   result:null,showShare:false,
@@ -3720,6 +3732,8 @@ function resultBack(){
 }
 
 function go(screen){
+  if (screen === 'q2' && typeof q2Afficher === 'function') { var _depuis = ST.screen; setTimeout(function () { q2Afficher(_depuis === 'q3' ? 'derniere' : 'premiere'); }, 0); }
+  if (/^q[1345]$/.test(screen) && typeof majProgressionQuestionnaire === 'function') setTimeout(majProgressionQuestionnaire, 0);
   // Mémoriser d'où on arrive sur la page résultat
   if (screen === 'result') {
     if (ST.screen === 'q5' || ST.screen === 'q4' || ST.screen === 'q3' || ST.screen === 'q2' || ST.screen === 'q1' || (ST.screen && ST.screen.indexOf('q') === 0)) {
@@ -4062,10 +4076,14 @@ function applyWelcomeLang(){
   const q5s = document.querySelector('#sc-q5 .sub');
   if(q5s) q5s.textContent = l.q5_sub||'';
   // Step labels
-  for(let i=1;i<=5;i++){
-    const slbl = document.getElementById('step-lbl-'+i);
-    if(slbl) slbl.textContent = (LANG==='en'?'Step ':'Étape ') + i + ' / 5';
-  }
+  // 8 étapes : type de peau, puis sexe / âge / grossesse / carnation (écran q2), problèmes, budget, routine
+  [[1,1],[3,6],[4,7],[5,8]].forEach(function(x){
+    const slbl = document.getElementById('step-lbl-'+x[0]);
+    if(slbl) slbl.textContent = (LANG==='en'?'Step ':'Étape ') + x[1] + ' / 8';
+    const scr = document.getElementById('sc-q'+x[0]);
+    const txt = scr && scr.querySelector('.progress-step-txt');
+    if(txt) txt.textContent = (LANG==='en'?'Step ':'Étape ') + x[1] + ' / 8';
+  });
   // Q2
   const q2title2 = document.getElementById('q2-title');
   if(q2title2) q2title2.textContent = l.q2_title||"Votre tranche d'\u00e2ge";
@@ -4866,8 +4884,8 @@ function pickAge(id,el){
   ST.ageGroup=id;
   document.querySelectorAll("#q2-opts .sr").forEach(b=>b.classList.remove("on"));
   el.classList.add("on");
-  // Plus d'avance automatique : deux questions (grossesse, carnation) suivent sur cet écran.
   updateQ2Next();
+  _q2AvanceAuto();
 }
 
 // ── Grossesse / allaitement et carnation ──────────────────────────────────────
@@ -4886,30 +4904,113 @@ var PHOTO_OPTS = [
   { id:'nsp',    fr:'Je ne sais pas',        en:"I don't know",        sub_fr:'',                                  sub_en:'' }
 ];
 
+// Sexe : adapte les textes et conseils (rasage, sébum). Pour un homme, la question grossesse est sautée.
+var SEXE_OPTS = [
+  { id:'femme', fr:'Une femme', en:'A woman' }, { id:'homme', fr:'Un homme', en:'A man' },
+  { id:'nb', fr:'Non binaire', en:'Non-binary' }, { id:'nsp', fr:'Je préfère ne pas répondre', en:'Prefer not to say', discret:true }
+];
+// Carnation : 9 pastilles, regroupées dans les 3 catégories utilisées par les recommandations
+var CARNATION_PASTILLES = [
+  { groupe:'I-II', fr:'Claires', en:'Fair', teintes:['#F7E4D7','#F0D3BF','#E8C3A6'] },
+  { groupe:'III-IV', fr:'Médianes', en:'Medium', teintes:['#D9A87F','#C99168','#B07B52'] },
+  { groupe:'V-VI', fr:'Foncées', en:'Deep', teintes:['#8A5A3B','#6B4129','#4A2C1C'] }
+];
+
 function renderQ2Extra() {
   var isEN = LANG === 'en';
   var row = function(o, group, fn){
-    return '<button class="sr" onclick="'+fn+'(\''+o.id+'\',this)" style="padding:11px 14px">'
+    return '<button class="sr" onclick="'+fn+'(\''+o.id+'\',this)" style="padding:11px 14px'+(o.discret?';border-style:dashed':'')+'">'
       + '<div style="flex:1;text-align:left"><div class="rl">'+(isEN?o.en:o.fr)+'</div>'
       + ((isEN?o.sub_en:o.sub_fr) ? '<div class="rs">'+(isEN?o.sub_en:o.sub_fr)+'</div>' : '')
       + '</div>'
       + '<svg class="ck" viewBox="0 0 24 24" fill="#C4887F"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>'
       + '</button>';
   };
+  var sx = document.getElementById('q2-sexe-opts');
+  if (sx) sx.innerHTML = SEXE_OPTS.map(function(o){ return row(o,'sexe','pickSexe'); }).join('');
   var pe = document.getElementById('q2-preg-opts');
   if (pe) pe.innerHTML = PREG_OPTS.map(function(o){ return row(o,'preg','pickPregnancy'); }).join('');
   var ph = document.getElementById('q2-photo-opts');
-  if (ph) ph.innerHTML = PHOTO_OPTS.map(function(o){ return row(o,'photo','pickPhototype'); }).join('');
+  if (ph) ph.innerHTML = CARNATION_PASTILLES.map(function(g){
+      return '<div class="carn-groupe"><div class="carn-lbl">' + (isEN ? g.en : g.fr) + '</div><div class="carn-ligne">' +
+        g.teintes.map(function(c, k){ return '<button class="carn" data-groupe="' + g.groupe + '" aria-label="' + (isEN ? g.en : g.fr) + ' ' + (k + 1) + '" style="background:' + c + '" onclick="pickCarnation(\'' + g.groupe + '\',this)"></button>'; }).join('') +
+        '</div></div>';
+    }).join('') + '<button class="carn-nsp" onclick="pickCarnation(\'nsp\',this)">' + (isEN ? "I don't know" : 'Je ne sais pas') + '</button>';
+  // Sélections déjà faites (retour en arrière)
+  if (ST.sexe) { var b = sx && sx.querySelector('[onclick*="\'' + ST.sexe + '\'"]'); if (b) b.classList.add('on'); }
+  if (ST.pregnancy) { var b2 = pe && pe.querySelector('[onclick*="\'' + ST.pregnancy + '\'"]'); if (b2) b2.classList.add('on'); }
+  if (ST.phototype) { var b3 = ph && (ST.phototype === 'nsp' ? ph.querySelector('.carn-nsp') : ph.querySelector('.carn[data-groupe="' + ST.phototype + '"]')); if (b3) b3.classList.add('on'); }
 
   if (isEN) {
     var t;
-    if ((t=document.getElementById('q2-title'))) t.textContent = 'Your profile';
-    if ((t=document.getElementById('q2-sub'))) t.textContent = 'This refines our advice — and rules out actives not advised in your situation.';
+    if ((t=document.getElementById('q2-sexe-title'))) t.textContent = 'You are…';
+    if ((t=document.getElementById('q2-sexe-sub'))) t.textContent = 'Shaving, oil production and skin thickness change what your routine needs.';
+    if ((t=document.getElementById('q2-sexe-note'))) t.textContent = 'Only used to tailor your advice. Never shared.';
     if ((t=document.getElementById('q2-preg-title'))) t.textContent = 'Are you pregnant or breastfeeding?';
     if ((t=document.getElementById('q2-preg-sub'))) t.textContent = 'Some actives are not advised during pregnancy and breastfeeding. We exclude them automatically.';
     if ((t=document.getElementById('q2-photo-title'))) t.textContent = 'Your skin tone';
-    if ((t=document.getElementById('q2-photo-sub'))) t.textContent = 'Dark spots and sun protection are handled differently depending on skin tone.';
+    if ((t=document.getElementById('q2-photo-sub'))) t.textContent = 'Look at the inside of your upper arm in daylight. Dark spots and sun protection are handled differently depending on skin tone.';
   }
+}
+
+// ── Une question par écran (écran q2) ──
+function _q2Etapes() { return ['sexe', 'age', 'grossesse', 'carnation'].filter(function (e) { return !(e === 'grossesse' && ST.sexe === 'homme'); }); }
+function q2Afficher(etape) {
+  var liste = _q2Etapes();
+  if (etape === 'premiere') etape = liste[0];
+  if (etape === 'derniere') etape = liste[liste.length - 1];
+  if (liste.indexOf(etape) === -1) etape = liste[0];
+  window._q2Etape = etape;
+  document.querySelectorAll('#sc-q2 .q2-etape').forEach(function (b) { b.style.display = b.dataset.etape === etape ? '' : 'none'; });
+  // Progression : type de peau (1), puis ces sous-étapes, puis problèmes, budget, routine
+  var total = 4 + liste.length, n = 2 + liste.indexOf(etape), pct = Math.round(n / total * 100) + '%', en = LANG === 'en';
+  var t = (en ? 'Step ' : 'Étape ') + n + ' / ' + total;
+  var e1 = document.getElementById('q2-pct'), e2 = document.getElementById('q2-steptxt'), e3 = document.getElementById('q2-fill'), e4 = document.getElementById('step-lbl-2');
+  if (e1) e1.textContent = pct; if (e2) e2.textContent = t; if (e3) e3.style.width = pct; if (e4) e4.textContent = t;
+  updateQ2Next();
+  window.scrollTo(0, 0);
+}
+// Libellés « Étape x / y » des autres écrans du questionnaire (7 étapes pour un homme, sinon 8)
+function majProgressionQuestionnaire() {
+  if (typeof _q2Etapes !== 'function') return;
+  var total = 4 + _q2Etapes().length, en = LANG === 'en';
+  [['q1', 1], ['q3', total - 2], ['q4', total - 1], ['q5', total]].forEach(function (x) {
+    var sc = document.getElementById('sc-' + x[0]); if (!sc) return;
+    var t = (en ? 'Step ' : 'Étape ') + x[1] + ' / ' + total, pct = Math.round(x[1] / total * 100) + '%';
+    var a = sc.querySelector('.progress-step-txt'), b = sc.querySelector('.progress-pct'), f = sc.querySelector('.progress-fill'), l = sc.querySelector('.step-lbl[id^="step-lbl-"]');
+    if (a) a.textContent = t; if (b) b.textContent = pct; if (f) f.style.width = pct; if (l) l.textContent = t;
+  });
+}
+
+function q2Suivant() {
+  var liste = _q2Etapes(), i = liste.indexOf(window._q2Etape);
+  if (i < liste.length - 1) q2Afficher(liste[i + 1]); else go('q3');
+}
+function q2Precedent() {
+  var liste = _q2Etapes(), i = liste.indexOf(window._q2Etape);
+  if (i > 0) q2Afficher(liste[i - 1]); else go('q1');
+}
+var _q2Minuteur = null;
+function _q2AvanceAuto() { clearTimeout(_q2Minuteur); var e = window._q2Etape; _q2Minuteur = setTimeout(function () { if (ST.screen === 'q2' && window._q2Etape === e) q2Suivant(); }, 350); }
+
+function pickSexe(id, el) {
+  var avant = ST.sexe;
+  ST.sexe = id;
+  document.querySelectorAll('#q2-sexe-opts .sr').forEach(function (b) { b.classList.remove('on'); });
+  el.classList.add('on');
+  if (id === 'homme') ST.pregnancy = 'non';                         // question sautée
+  else if (avant === 'homme' && ST.pregnancy === 'non') ST.pregnancy = null;   // à reposer
+  try { track('sexe_choisi', { sexe: id }); } catch (e) {}
+  updateQ2Next();
+  _q2AvanceAuto();
+}
+
+function pickCarnation(groupe, el) {
+  ST.phototype = groupe;
+  document.querySelectorAll('#q2-photo-opts .carn, #q2-photo-opts .carn-nsp').forEach(function (b) { b.classList.remove('on'); });
+  el.classList.add('on');
+  updateQ2Next();
+  _q2AvanceAuto();
 }
 
 function pickPregnancy(id, el) {
@@ -4917,6 +5018,7 @@ function pickPregnancy(id, el) {
   document.querySelectorAll('#q2-preg-opts .sr').forEach(function(b){ b.classList.remove('on'); });
   el.classList.add('on');
   updateQ2Next();
+  _q2AvanceAuto();
 }
 
 function pickPhototype(id, el) {
@@ -4930,7 +5032,11 @@ function pickPhototype(id, el) {
 // on ne bloque pas l'utilisateur qui ne souhaite pas y répondre.
 function updateQ2Next() {
   var btn = document.getElementById('q2-next');
-  if (btn) btn.disabled = !ST.ageGroup;
+  if (!btn) return;
+  var e = window._q2Etape || 'sexe';
+  // Sexe et âge : une réponse est demandée (« Je préfère ne pas répondre » existe pour le sexe).
+  // Grossesse et carnation restent facultatives : questions sensibles, on ne bloque personne.
+  btn.disabled = (e === 'sexe' && !ST.sexe) || (e === 'age' && !ST.ageGroup);
 }
 
 function toggleAutreAllergy(btn) {
@@ -5647,16 +5753,19 @@ function ficheEtape(etape, moment) {
                                      : ' Le matin, un rinçage à l\'eau claire suffit : une peau sèche ou sensible supporte mal deux lavages par jour.';
     r.app += en ? ' In the evening, if you wear make-up or sunscreen, remove it first (micellar water or cleansing oil).'
                 : ' Le soir, en cas de maquillage ou de crème solaire, démaquiller d\'abord (eau micellaire ou huile).';
+    if (ST.sexe === 'homme') r.app += en ? ' Shave after cleansing, on clean skin: it limits razor bumps.' : ' Se raser après le nettoyage, sur peau propre : cela limite les boutons de rasage.';
   } else if (etape === 'Hydratant') {
     liste = { grasse: ['hyaluronique', 'niacinamide', 'glycerine'], mixte: ['hyaluronique', 'niacinamide', 'glycerine'],
               normale: ['glycerine', 'hyaluronique', 'ceramides'], seche: ['ceramides', 'karite', 'squalane', 'glycerine'],
               sensible: ['panthenol', 'centella', 'ceramides'] }[sk] || ['glycerine', 'hyaluronique'];
     if (c.indexOf('rides') > -1) liste.splice(1, 0, 'peptides');
+    if (ST.sexe === 'homme' && liste.indexOf('panthenol') === -1) liste.splice(1, 0, 'panthenol');   // apaise après le rasage
     r.role = en ? 'Hydrates and protects the skin barrier, and seals in the actives applied before it.'
                 : 'Hydrate et protège la barrière cutanée, et scelle les actifs appliqués avant.';
     r.app = en ? 'A pea-sized amount on the face and neck, massaging outwards.' : 'Une noisette sur le visage et le cou, en massant vers l\'extérieur.';
     if (sk === 'seche' || c.indexOf('deshydratation') > -1) r.app += en ? ' Apply to slightly damp skin to lock in water.' : ' L\'appliquer sur une peau encore légèrement humide pour retenir l\'eau.';
     if (sk === 'grasse' || sk === 'mixte') r.app += en ? ' A gel or fluid texture is enough: dehydrated oily skin produces even more oil.' : ' Une texture gel ou fluide suffit : une peau grasse déshydratée produit encore plus de sébum.';
+    if (ST.sexe === 'homme') r.app += en ? ' Applied after shaving, it also soothes razor irritation (no need for an alcohol-based aftershave).' : ' Appliqué après le rasage, il calme aussi le feu du rasoir (inutile d\'ajouter un après-rasage alcoolisé).';
   } else if (etape === 'Protection solaire') {
     liste = ['filtres'];
     if (c.indexOf('taches') > -1 || ST.phototype === 'V-VI') liste.push('oxydes');
@@ -5744,7 +5853,8 @@ function introRoutine(r) {
                 specifique: en ? 'The essentials plus one targeted treatment.' : 'L\'essentiel, plus un soin ciblé.',
                 complete: en ? 'Morning and evening: visible results usually take 4 to 8 weeks.' : 'Matin et soir : les résultats se voient en général en 4 à 8 semaines.' }[ST.routine] || '';
   var gross = (typeof isPregnancyMode === 'function' && isPregnancyMode()) ? (en ? ' Actives not recommended during pregnancy are left out.' : ' Les actifs déconseillés pendant la grossesse sont écartés.') : '';
-  return (en ? 'This routine has one goal: ' : 'Objectif de cette routine : ') + liste + '. ' + duree + gross;
+  var homme = ST.sexe === 'homme' ? (en ? ' Designed to fit with shaving and quick to follow.' : ' Pensée pour aller avec le rasage, et rapide à suivre.') : '';
+  return (en ? 'This routine has one goal: ' : 'Objectif de cette routine : ') + liste + '. ' + duree + homme + gross;
 }
 
 function renderResult(){
@@ -6408,6 +6518,7 @@ function prefillFromSaved() {
   ST.routine   = sv.routine   || ST.routine;
   ST.phototype = sv.phototype || ST.phototype;
   ST.pregnancy = sv.pregnancy || ST.pregnancy;
+  ST.sexe      = sv.sexe      || ST.sexe;
   return !!(ST.skinType && ST.budget && ST.routine);
 }
 
@@ -6625,7 +6736,7 @@ function _coachProduits(question) {
 function _coachProfil() {
   return { skin: ST.skinType || '', age: ST.ageGroup || '', concerns: (ST.concerns || []).filter(function (c) { return c.indexOf('Autre:') !== 0; }),
            allergies: (ST.allergies || []).filter(function (a) { return !/^(Aucune allergie connue|No known allergies|Ninguna alergia conocida)$/.test(a); }),
-           pregnancy: ST.pregnancy || '', phototype: ST.phototype || '' };
+           pregnancy: ST.pregnancy || '', phototype: ST.phototype || '', sexe: ST.sexe || '' };
 }
 
 function _coachBandeau(orientation) {
@@ -10907,7 +11018,7 @@ function _profileHasHealthData() {
 // Profil envoyé au compte : liste fermée de champs, données de santé seulement avec accord.
 function _cloudProfile(withHealth) {
   var p = { skinType: ST.skinType || null, ageGroup: ST.ageGroup || null, concerns: (ST.concerns || []).slice(),
-            budget: ST.budget || null, routine: ST.routine || null };
+            budget: ST.budget || null, routine: ST.routine || null, sexe: ST.sexe || null };
   if (withHealth) { p.pregnancy = ST.pregnancy || null; p.phototype = ST.phototype || null; p.allergies = (ST.allergies || []).slice(); }
   return p;
 }
@@ -10994,7 +11105,7 @@ async function saveAndConfirm() {
   await saveRoutineToFirestore({skinType:ST.skinType,ageGroup:ST.ageGroup,concerns:ST.concerns,allergies:ST.allergies,budget:ST.budget,routine:ST.routine,products:(ST.result.steps||[]).map(function(s){return{key:s.key,nom:s.nom,marque:s.marque,prix:s.prix};}),savedAt:new Date().toISOString()});
   if(btn) btn.style.display='none';
   window._routineSaved=true;
-  try{localStorage.setItem('skinmatch_last_routine',JSON.stringify({ST:{skinType:ST.skinType,ageGroup:ST.ageGroup,concerns:ST.concerns,allergies:ST.allergies,budget:ST.budget,routine:ST.routine},result:ST.result,savedAt:new Date().toISOString()}));}catch(e){}
+  try{localStorage.setItem('skinmatch_last_routine',JSON.stringify({ST:{skinType:ST.skinType,ageGroup:ST.ageGroup,concerns:ST.concerns,allergies:ST.allergies,budget:ST.budget,routine:ST.routine,sexe:ST.sexe},result:ST.result,savedAt:new Date().toISOString()}));}catch(e){}
   var t=document.createElement('div');t.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#2E7D32;color:#fff;padding:14px 24px;border-radius:50px;font-size:14px;font-weight:600;z-index:9999';t.textContent=(LANG==="en"?"Routine saved!":"Routine enregistr\u00e9e !");document.body.appendChild(t);setTimeout(function(){t.remove();},3000);
 }
 
@@ -12324,6 +12435,7 @@ function _importBorne(sd) {
   ST.routine   = oneOf(sd.r, ['simple','specifique','complete'], 'simple');
   ST.pregnancy = oneOf(sd.p, ['non','enceinte','allaitante','nsp'], null);
   ST.phototype = oneOf(sd.f, ['I-II','III-IV','V-VI','nsp'], null);
+  ST.sexe      = oneOf(sd.x, ['femme','homme','nb','nsp'], null);
   ST.concerns  = Array.isArray(sd.c) ? sd.c.filter(function(c){ return CONC.indexOf(c) > -1; }).slice(0, 5) : [];
   var AL = ((T[LANG] || T.fr).allergies || []).slice(0, -1);          // sans « Autre… »
   ST.allergies = Array.isArray(sd.al) ? sd.al.filter(function(i){ return i === (i|0) && i >= 0 && i < AL.length; })

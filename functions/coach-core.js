@@ -31,6 +31,7 @@ function validateCoach(body, { concernIds = [] } = {}) {
   const one = (v, list) => (list.includes(v) ? v : "");
   const profil = {
     skin: one(p.skin, SKINS), age: one(p.age, AGES), pregnancy: one(p.pregnancy, PREG), phototype: one(p.phototype, PHOTO),
+    sexe: one(p.sexe, ["femme", "homme", "nb", "nsp"]),
     concerns: Array.isArray(p.concerns) ? [...new Set(p.concerns.filter((c) => concernIds.includes(c)))].slice(0, 6) : [],
     // Allergies déclarées par la personne (libellés de l'app, toutes langues, ou « Autre: … ») :
     // texte court, caractères ordinaires seulement.
@@ -70,6 +71,7 @@ function consignes(req) {
   const profil = [
     "Type de peau : " + (LIB.skin[p.skin] || "inconnu"),
     "Âge : " + (p.age || "inconnu"),
+    "Sexe : " + ({ femme: "femme", homme: "homme (tenir compte du rasage)", nb: "non binaire", nsp: "non précisé" }[p.sexe] || "non précisé"),
     "Préoccupations : " + (p.concerns.join(", ") || "non précisées"),
     "Allergies ou intolérances déclarées : " + (p.allergies.join(", ") || "aucune"),
     "Grossesse ou allaitement : " + (LIB.pregnancy[p.pregnancy] || "non précisé"),
