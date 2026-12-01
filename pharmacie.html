@@ -211,6 +211,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* Icônes (Lucide, licence ISC — vendor/LICENSES.txt) : <i class=ic-nom></i>, dessinées dans la couleur du texte. */
 i[class^="ic-"]{display:inline-block;width:1em;height:1em;vertical-align:-.14em;flex-shrink:0;font-style:normal;background-color:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.ic-check{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M20 6 9 17l-5-5' /%3E%3C/svg%3E")}
 .ic-apple{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z' /%3E%3Cpath d='M10 2c1 .5 2 2 2 5' /%3E%3C/svg%3E")}
 .ic-ban{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='m4.9 4.9 14.2 14.2' /%3E%3C/svg%3E")}
 .ic-bandage{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M10 10.01h.01' /%3E%3Cpath d='M10 14.01h.01' /%3E%3Cpath d='M14 10.01h.01' /%3E%3Cpath d='M14 14.01h.01' /%3E%3Cpath d='M18 6v11.5' /%3E%3Cpath d='M6 6v12' /%3E%3Crect x='2' y='6' width='20' height='12' rx='2' /%3E%3C/svg%3E")}
@@ -698,6 +699,21 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 .ro-tab{flex:1;padding:9px;border-radius:50px;border:1.5px solid var(--bdr);background:var(--surf);cursor:pointer;font-size:12px;font-weight:600;color:var(--mut);font-family:var(--sans)}
 .ro-tab.on{border-color:var(--acc);background:var(--blush);color:var(--acc2)}
 .ro-step{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ro-bloc{margin-bottom:6px}.ro-bloc+.ro-bloc{border-top:1px solid var(--bdr);padding-top:12px;margin-top:4px}
+.ro-bloc-t{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--acc2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.intro-routine{font-size:13.5px;line-height:1.55;color:var(--pri);background:#fff;border:1px solid var(--bdr);border-left:3px solid #C4726A;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.fiche{margin:10px 0 12px;border:1px solid #F0E4E0;border-radius:14px;background:#FFFCFB}
+.fiche summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:12.5px;font-weight:700;color:#A85A52;display:flex;justify-content:space-between;align-items:center}
+.fiche summary::-webkit-details-marker{display:none}
+.fiche summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 10px;transition:transform .2s}
+.fiche[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.fiche > :not(summary){margin-left:14px;margin-right:14px}
+.fiche p{font-size:12.5px;line-height:1.6;color:#5A4A42;margin-bottom:10px}
+.fiche-t{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#8B6F5E;margin:4px 0 5px}
+.fiche-ingr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fiche-ingr span{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:#F6E9E6;color:#7A3F39}
+.fiche[open]{padding-bottom:4px}
+.tag.tag-ok{background:#EAF2EA;color:#2E6B3A;border-color:#B9D3BC;font-weight:700}
 .ro-num{width:24px;height:24px;border-radius:50%;background:var(--rose);color:var(--acc2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
 .ro-info{flex:1}
 .ro-name{font-size:12px;font-weight:600;color:var(--pri)}
@@ -5639,6 +5655,199 @@ function buildRoutineInsights(r, isEN) {
     + photoHtml + costHtml + tlHtml + confHtml;
 }
 
+// ══════════ FICHES ÉTAPE PAR ÉTAPE (routine) ══════════
+// Pour chaque étape : à quoi elle sert, les ingrédients à chercher, pourquoi ceux-là, comment
+// l'appliquer. La fiche dépend de l'étape et du profil, jamais du produit : si l'on remplace le
+// produit (« Ne me convient pas »), elle reste identique. Textes impersonnels, valables pour
+// l'app (tutoiement) comme pour la borne (vouvoiement). Les ingrédients déconseillés pendant la
+// grossesse ou visés par une allergie déclarée ne sont jamais proposés.
+var FICHE_INGR = {
+  base:        { fr: 'Base lavante douce, sans savon', en: 'Gentle soap-free cleansing base', kw: ['glucoside', 'betaine', 'bétaïne', 'isethionate', 'iséthionate', 'syndet', 'sans savon'],
+                 pq_fr: 'nettoie sans décaper ni tirailler', pq_en: 'cleanses without stripping or tightness' },
+  glycerine:   { fr: 'Glycérine', en: 'Glycerin', kw: ['glycerin', 'glycérine'], pq_fr: 'retient l\'eau dans la peau', pq_en: 'holds water in the skin' },
+  ceramides:   { fr: 'Céramides', en: 'Ceramides', kw: ['ceramide', 'céramide'], pq_fr: 'reconstituent la barrière cutanée', pq_en: 'rebuild the skin barrier' },
+  hyaluronique:{ fr: 'Acide hyaluronique', en: 'Hyaluronic acid', kw: ['hyaluron'], pq_fr: 'attire l\'eau et repulpe', pq_en: 'draws in water and plumps' },
+  panthenol:   { fr: 'Panthénol (vitamine B5)', en: 'Panthenol (vitamin B5)', kw: ['panthenol', 'panthénol', 'b5'], pq_fr: 'apaise et aide la peau à se réparer', pq_en: 'soothes and helps the skin repair' },
+  centella:    { fr: 'Centella asiatica', en: 'Centella asiatica', kw: ['centella', 'madecass', 'cica'], pq_fr: 'calme les rougeurs et les échauffements', pq_en: 'calms redness and irritation' },
+  squalane:    { fr: 'Squalane', en: 'Squalane', kw: ['squalane'], pq_fr: 'nourrit sans graisser', pq_en: 'nourishes without greasiness' },
+  karite:      { fr: 'Beurre de karité', en: 'Shea butter', kw: ['karité', 'karite', 'shea', 'butyrospermum'], pq_fr: 'nourrit les peaux très sèches', pq_en: 'nourishes very dry skin' },
+  niacinamide: { fr: 'Niacinamide', en: 'Niacinamide', kw: ['niacinamide', 'vitamine b3', 'vitamin b3'], pq_fr: 'régule le sébum, resserre l\'aspect des pores et unifie le teint', pq_en: 'regulates oil, refines the look of pores and evens skin tone',
+                 selon: { rougeurs: ['renforce la barrière cutanée et atténue les rougeurs', 'strengthens the skin barrier and reduces redness'],
+                          sensibilite: ['renforce la barrière cutanée et la rend moins réactive', 'strengthens the skin barrier and makes it less reactive'],
+                          taches: ['atténue les taches et unifie le teint', 'fades dark spots and evens skin tone'],
+                          eclat: ['unifie le teint et ravive l\'éclat', 'evens skin tone and boosts radiance'],
+                          deshydratation: ['renforce la barrière et limite la perte en eau', 'strengthens the barrier and limits water loss'],
+                          seche: ['renforce la barrière et limite la perte en eau', 'strengthens the barrier and limits water loss'],
+                          sensible: ['renforce la barrière cutanée et apaise', 'strengthens the skin barrier and soothes'] } },
+  zinc:        { fr: 'Zinc', en: 'Zinc', kw: ['zinc'], pq_fr: 'assainit et matifie', pq_en: 'purifies and mattifies' },
+  salicylique: { fr: 'Acide salicylique (BHA)', en: 'Salicylic acid (BHA)', kw: ['salicyl', 'bha', 'lha'], pq_fr: 'pénètre dans le pore pour le désobstruer', pq_en: 'gets inside pores to unclog them', grossesse: false },
+  azelaique:   { fr: 'Acide azélaïque', en: 'Azelaic acid', kw: ['azela', 'azéla'], pq_fr: 'atténue rougeurs et taches, utilisable pendant la grossesse', pq_en: 'fades redness and dark spots, usable during pregnancy' },
+  vitc:        { fr: 'Vitamine C', en: 'Vitamin C', kw: ['vitamine c', 'vitamin c', 'ascorb'], pq_fr: 'antioxydante, elle ravive l\'éclat et atténue les taches', pq_en: 'an antioxidant that boosts radiance and fades spots' },
+  tranexamique:{ fr: 'Acide tranexamique', en: 'Tranexamic acid', kw: ['tranexam'], pq_fr: 'freine la production de taches', pq_en: 'slows down dark spot formation' },
+  retinol:     { fr: 'Rétinol', en: 'Retinol', kw: ['retinol', 'rétinol', 'retinal', 'rétinal', 'retinyl'], pq_fr: 'accélère le renouvellement cellulaire contre rides et taches', pq_en: 'speeds up cell renewal against wrinkles and spots', grossesse: false },
+  peptides:    { fr: 'Peptides', en: 'Peptides', kw: ['peptide'], pq_fr: 'soutiennent la fermeté de la peau', pq_en: 'support skin firmness' },
+  pha:         { fr: 'PHA (gluconolactone)', en: 'PHA (gluconolactone)', kw: ['gluconolactone', 'pha'], pq_fr: 'exfolie en douceur pour l\'éclat', pq_en: 'gently exfoliates for radiance' },
+  cafeine:     { fr: 'Caféine', en: 'Caffeine', kw: ['caféine', 'cafeine', 'caffeine'], pq_fr: 'dégonfle et défroisse le regard', pq_en: 'de-puffs and refreshes the eye area' },
+  filtres:     { fr: 'Filtres UVA + UVB (SPF 50)', en: 'UVA + UVB filters (SPF 50)', kw: ['spf', 'uva', 'uvb', 'filtre', 'filter', 'tinosorb', 'mexoryl', 'uvmune'], pq_fr: 'protègent des UV, première cause du vieillissement visible et des taches', pq_en: 'protect against UV, the main cause of visible ageing and dark spots' },
+  oxydes:      { fr: 'Oxydes de fer (version teintée)', en: 'Iron oxides (tinted version)', kw: ['iron oxide', 'oxydes de fer', 'teint', 'tinted', 'ci 77491'], pq_fr: 'protègent aussi de la lumière visible, qui aggrave les taches', pq_en: 'also shield from visible light, which worsens dark spots' },
+  tocopherol:  { fr: 'Vitamine E', en: 'Vitamin E', kw: ['tocopherol', 'tocophérol', 'vitamine e', 'vitamin e'], pq_fr: 'antioxydante et protectrice', pq_en: 'antioxidant and protective' }
+};
+// Allergies déclarées (libellés de l'app, FR / EN / ES) → ingrédients à ne pas proposer
+var FICHE_ALLERGIES = {
+  'Vitamine C': ['vitc'], 'Vitamin C': ['vitc'], 'Vitamina C': ['vitc'],
+  'Rétinol': ['retinol'], 'Retinol': ['retinol'],
+  'Acide salicylique': ['salicylique'], 'Salicylic acid': ['salicylique'], 'Ácido salicílico': ['salicylique'],
+  'Acides (AHA/BHA)': ['salicylique', 'pha'], 'Acids (AHA/BHA)': ['salicylique', 'pha'], 'Ácidos (AHA/BHA)': ['salicylique', 'pha']
+};
+var FICHE_PREOC = {   // ingrédients d'un sérum selon la préoccupation
+  acne: ['niacinamide', 'salicylique', 'zinc', 'azelaique'], imperfections: ['niacinamide', 'salicylique', 'zinc'],
+  pores: ['niacinamide', 'salicylique', 'zinc'], taches: ['vitc', 'niacinamide', 'tranexamique', 'azelaique', 'retinol'],
+  rides: ['retinol', 'peptides', 'vitc', 'hyaluronique'], deshydratation: ['hyaluronique', 'glycerine', 'panthenol'],
+  rougeurs: ['centella', 'niacinamide', 'azelaique', 'panthenol'], sensibilite: ['centella', 'panthenol', 'niacinamide'],
+  eclat: ['vitc', 'niacinamide', 'pha'], cernes: ['cafeine', 'peptides', 'hyaluronique']
+};
+var FICHE_LIB = {
+  skin: { fr: { grasse: 'grasse', mixte: 'mixte', normale: 'normale', seche: 'sèche', sensible: 'sensible' },
+          en: { grasse: 'oily', mixte: 'combination', normale: 'normal', seche: 'dry', sensible: 'sensitive' } },
+  conc: { fr: { acne: 'les imperfections', imperfections: 'les points noirs', pores: 'les pores dilatés', taches: 'les taches', rides: 'les rides',
+                deshydratation: 'la déshydratation', rougeurs: 'les rougeurs', sensibilite: 'la sensibilité', eclat: 'le manque d\'éclat', cernes: 'les cernes' },
+          en: { acne: 'breakouts', imperfections: 'blackheads', pores: 'enlarged pores', taches: 'dark spots', rides: 'wrinkles',
+                deshydratation: 'dehydration', rougeurs: 'redness', sensibilite: 'sensitivity', eclat: 'dullness', cernes: 'dark circles' } }
+};
+
+function _ficheIngredients(liste, ctx) {
+  var exclus = [], retenus = [];
+  liste.forEach(function (k) {
+    var g = FICHE_INGR[k]; if (!g || retenus.indexOf(k) > -1) return;
+    if (ctx.enceinte && g.grossesse === false) { exclus.push({ k: k, raison: 'grossesse' }); return; }
+    if (ctx.allergiques.indexOf(k) > -1) { exclus.push({ k: k, raison: 'allergie' }); return; }
+    retenus.push(k);
+  });
+  return { retenus: retenus.slice(0, 4), exclus: exclus };
+}
+
+// Fiche d'une étape pour le profil courant.
+function ficheEtape(etape, moment) {
+  var en = LANG !== 'fr', L = en ? 'en' : 'fr';
+  var sk = ST.skinType || 'normale', c = (ST.concerns || []).filter(function (x) { return FICHE_PREOC[x]; });
+  var ctx = { enceinte: typeof isPregnancyMode === 'function' && isPregnancyMode(), allergiques: [] };
+  (ST.allergies || []).forEach(function (a) { (FICHE_ALLERGIES[a] || []).forEach(function (k) { ctx.allergiques.push(k); }); });
+  var conc = etape === 'Sérum soir' ? (c[1] || c[0]) : c[0];
+  var peau = FICHE_LIB.skin[L][sk] || sk;
+  var r = { role: '', ingr: [], pourquoi: '', app: '' }, liste = [];
+
+  if (etape === 'Nettoyant') {
+    liste = { grasse: ['base', 'zinc', 'niacinamide'], mixte: ['base', 'niacinamide', 'zinc'], normale: ['base', 'glycerine'],
+              seche: ['base', 'glycerine', 'ceramides'], sensible: ['base', 'glycerine', 'panthenol', 'centella'] }[sk] || ['base', 'glycerine'];
+    if ((c.indexOf('acne') > -1 || c.indexOf('imperfections') > -1 || c.indexOf('pores') > -1) && (sk === 'grasse' || sk === 'mixte')) liste.push('salicylique');
+    r.role = en ? 'Removes excess oil, pollution and sunscreen residue without damaging the skin barrier.'
+                : 'Débarrasse la peau du sébum, de la pollution et des résidus de crème solaire sans abîmer sa barrière.';
+    r.app = en ? 'On damp skin, massage for a few seconds with your fingertips, rinse with lukewarm water, then pat dry without rubbing.'
+               : 'Sur peau humide, masser quelques secondes du bout des doigts, rincer à l\'eau tiède, puis sécher en tamponnant, sans frotter.';
+    if (moment === 'PM') r.app += en ? ' In the morning, rinsing with water is enough: dry or sensitive skin does not tolerate two washes a day well.'
+                                     : ' Le matin, un rinçage à l\'eau claire suffit : une peau sèche ou sensible supporte mal deux lavages par jour.';
+    r.app += en ? ' In the evening, if you wear make-up or sunscreen, remove it first (micellar water or cleansing oil).'
+                : ' Le soir, en cas de maquillage ou de crème solaire, démaquiller d\'abord (eau micellaire ou huile).';
+  } else if (etape === 'Hydratant') {
+    liste = { grasse: ['hyaluronique', 'niacinamide', 'glycerine'], mixte: ['hyaluronique', 'niacinamide', 'glycerine'],
+              normale: ['glycerine', 'hyaluronique', 'ceramides'], seche: ['ceramides', 'karite', 'squalane', 'glycerine'],
+              sensible: ['panthenol', 'centella', 'ceramides'] }[sk] || ['glycerine', 'hyaluronique'];
+    if (c.indexOf('rides') > -1) liste.splice(1, 0, 'peptides');
+    r.role = en ? 'Hydrates and protects the skin barrier, and seals in the actives applied before it.'
+                : 'Hydrate et protège la barrière cutanée, et scelle les actifs appliqués avant.';
+    r.app = en ? 'A pea-sized amount on the face and neck, massaging outwards.' : 'Une noisette sur le visage et le cou, en massant vers l\'extérieur.';
+    if (sk === 'seche' || c.indexOf('deshydratation') > -1) r.app += en ? ' Apply to slightly damp skin to lock in water.' : ' L\'appliquer sur une peau encore légèrement humide pour retenir l\'eau.';
+    if (sk === 'grasse' || sk === 'mixte') r.app += en ? ' A gel or fluid texture is enough: dehydrated oily skin produces even more oil.' : ' Une texture gel ou fluide suffit : une peau grasse déshydratée produit encore plus de sébum.';
+  } else if (etape === 'Protection solaire') {
+    liste = ['filtres'];
+    if (c.indexOf('taches') > -1 || ST.phototype === 'V-VI') liste.push('oxydes');
+    liste.push(sk === 'seche' ? 'glycerine' : sk === 'sensible' ? 'tocopherol' : 'niacinamide');
+    r.role = en ? 'Shields from UV rays, the leading cause of visible ageing and dark spots. Last step every morning, every day.'
+                : 'Protège des UV, première cause du vieillissement visible et des taches. Dernière étape du matin, tous les jours.';
+    r.app = en ? 'About two finger-lengths of product for the face and neck, as the last step in the morning. Reapply every 2 hours outdoors and after swimming.'
+               : 'Environ deux doigts de produit pour le visage et le cou, en dernière étape le matin. Renouveler toutes les 2 heures en extérieur et après la baignade.';
+  } else {   // Sérum principal, Sérum soir, Soin ciblé
+    liste = (FICHE_PREOC[conc] || FICHE_PREOC.deshydratation).slice();
+    var cible = conc ? (FICHE_LIB.conc[L][conc] || conc) : (en ? 'hydration' : 'l\'hydratation');
+    r.role = en ? 'Concentrated in actives, it targets your main concern: ' + cible + '.'
+                : 'Concentré en actifs, il cible la préoccupation principale : ' + cible + '.';
+    r.app = en ? 'A few drops on clean, dry skin, after the cleanser and before the moisturiser. Pat in until absorbed.'
+               : 'Quelques gouttes sur peau propre et sèche, après le nettoyant et avant la crème. Tapoter jusqu\'à pénétration.';
+    var sel = _ficheIngredients(liste, ctx).retenus;
+    if (sel.indexOf('retinol') > -1) r.app += en ? ' Retinol: evenings only, twice a week at first, then increase as tolerated. Sunscreen is essential the next morning.'
+                                                 : ' Rétinol : le soir uniquement, 2 fois par semaine au début, puis augmenter selon la tolérance. Écran solaire indispensable le lendemain.';
+    else if (sel.indexOf('vitc') > -1 && moment !== 'PM') r.app += en ? ' Vitamin C works best in the morning, always under sunscreen.' : ' La vitamine C s\'utilise de préférence le matin, toujours sous un écran solaire.';
+    if (sel.indexOf('salicylique') > -1) r.app += en ? ' Start every other day if the skin tingles.' : ' Commencer un jour sur deux si la peau picote.';
+  }
+
+  var res = _ficheIngredients(liste, ctx);
+  r.ingr = res.retenus;
+  var phrases = r.ingr.slice(0, 3).map(function (k) {
+    var g = FICHE_INGR[k], v = g.selon && (g.selon[conc] || g.selon[sk]);      // explication adaptée au profil si elle existe
+    return (en ? g.en : g.fr) + (en ? ' ' : ' : ') + (v ? v[en ? 1 : 0] : (en ? g.pq_en : g.pq_fr));
+  });
+  r.pourquoi = (en ? 'For ' + peau + ' skin' : 'Pour une peau ' + peau) + (conc && etape !== 'Nettoyant' && etape !== 'Protection solaire' && etape !== 'Hydratant'
+    ? (en ? ' with ' + (FICHE_LIB.conc.en[conc] || conc) : ', contre ' + (FICHE_LIB.conc.fr[conc] || conc)) : '') + (en ? ': ' : ' : ') + phrases.join(en ? '; ' : ' ; ') + '.';
+  var gross = res.exclus.filter(function (x) { return x.raison === 'grossesse'; }).map(function (x) { return en ? FICHE_INGR[x.k].en : FICHE_INGR[x.k].fr; });
+  var allerg = res.exclus.filter(function (x) { return x.raison === 'allergie'; }).map(function (x) { return en ? FICHE_INGR[x.k].en : FICHE_INGR[x.k].fr; });
+  if (gross.length) r.pourquoi += en ? ' Left out during pregnancy or breastfeeding: ' + gross.join(', ') + '.' : ' Écarté pendant la grossesse ou l\'allaitement : ' + gross.join(', ') + '.';
+  if (allerg.length) r.pourquoi += en ? ' Left out because of a declared allergy: ' + allerg.join(', ') + '.' : ' Écarté en raison d\'une allergie déclarée : ' + allerg.join(', ') + '.';
+  return r;
+}
+
+// Un actif du produit correspond-il à un ingrédient de la fiche ? (pour le mettre en évidence)
+function ficheCorrespond(actif, ingr) {
+  var a = String(actif || '').toLowerCase();
+  return ingr.some(function (k) { return (FICHE_INGR[k].kw || []).some(function (w) { return a.indexOf(w) > -1; }); });
+}
+
+// Bloc dépliable affiché dans la carte produit.
+function ficheHtml(s) {
+  var en = LANG !== 'fr', f = ficheEtape(s.etape, s.moment);
+  var titre = function (t) { return '<div class="fiche-t">' + t + '</div>'; };
+  return '<details class="fiche"><summary>' + (en ? 'See step details' : 'Voir le détail de l\'étape') + '</summary>' +
+    titre(en ? 'What it does' : 'À quoi ça sert') + '<p>' + _escHtml(f.role) + '</p>' +
+    titre(en ? 'Ingredients to look for' : 'Ingrédients à chercher') +
+    '<div class="fiche-ingr">' + f.ingr.map(function (k) { return '<span>' + _escHtml(en ? FICHE_INGR[k].en : FICHE_INGR[k].fr) + '</span>'; }).join('') + '</div>' +
+    titre(en ? 'Why these ingredients' : 'Pourquoi ces ingrédients') + '<p>' + _escHtml(f.pourquoi) + '</p>' +
+    titre(en ? 'How to apply' : 'Comment l\'appliquer') + '<p>' + _escHtml(f.app) + '</p>' +
+    '</details>';
+}
+
+// Puces d'actifs du produit : celles qui correspondent aux ingrédients à chercher sont mises en évidence.
+function tagsActifsHtml(s) {
+  var ingr = ficheEtape(s.etape, s.moment).ingr, en = LANG !== 'fr';
+  return (s.ak || []).slice(0, 4).map(function (a) {
+    var ok = ficheCorrespond(a, ingr);
+    return '<span class="tag' + (ok ? ' tag-ok' : '') + '"' + (ok ? ' title="' + (en ? 'Matches an ingredient to look for' : 'Correspond à un ingrédient à chercher') + '"' : '') + '>' +
+      (ok ? '<i class=ic-check></i> ' : '') + _escHtml(a) + '</span>';
+  }).join('');
+}
+
+// Objectif de la routine, en une phrase, selon le profil.
+function introRoutine(r) {
+  var en = LANG !== 'fr', L = en ? 'en' : 'fr', sk = ST.skinType || 'normale';
+  var buts = {
+    fr: { peau: { grasse: 'réguler le sébum sans assécher', mixte: 'équilibrer la zone T sans dessécher les joues', normale: 'garder la peau équilibrée et protégée',
+                  seche: 'nourrir la peau et renforcer sa barrière', sensible: 'apaiser la peau et la protéger sans l\'irriter' },
+          conc: { acne: 'désengorger la peau', imperfections: 'limiter les points noirs', pores: 'resserrer l\'aspect des pores', taches: 'unifier le teint',
+                  rides: 'lisser les rides', deshydratation: 'réhydrater en profondeur', rougeurs: 'calmer les rougeurs', sensibilite: 'réduire les réactions', eclat: 'raviver l\'éclat', cernes: 'défroisser le regard' } },
+    en: { peau: { grasse: 'control oil without drying the skin', mixte: 'balance the T-zone without drying the cheeks', normale: 'keep the skin balanced and protected',
+                  seche: 'nourish the skin and strengthen its barrier', sensible: 'soothe the skin and protect it without irritation' },
+          conc: { acne: 'clear up breakouts', imperfections: 'reduce blackheads', pores: 'refine the look of pores', taches: 'even out skin tone',
+                  rides: 'smooth fine lines', deshydratation: 'deeply rehydrate', rougeurs: 'calm redness', sensibilite: 'reduce reactions', eclat: 'restore radiance', cernes: 'refresh the eye area' } }
+  }[L];
+  var objectifs = [buts.peau[sk] || buts.peau.normale];
+  (ST.concerns || []).forEach(function (c) { if (buts.conc[c] && objectifs.length < 3 && objectifs.indexOf(buts.conc[c]) === -1) objectifs.push(buts.conc[c]); });
+  var liste = objectifs.length > 1 ? objectifs.slice(0, -1).join(', ') + (en ? ' and ' : ' et ') + objectifs[objectifs.length - 1] : objectifs[0];
+  var n = (r && r.steps || []).length;
+  var duree = { simple: en ? n + ' simple steps, under 5 minutes a day.' : n + ' gestes simples, moins de 5 minutes par jour.',
+                specifique: en ? 'The essentials plus one targeted treatment.' : 'L\'essentiel, plus un soin ciblé.',
+                complete: en ? 'Morning and evening: visible results usually take 4 to 8 weeks.' : 'Matin et soir : les résultats se voient en général en 4 à 8 semaines.' }[ST.routine] || '';
+  var gross = (typeof isPregnancyMode === 'function' && isPregnancyMode()) ? (en ? ' Actives not recommended during pregnancy are left out.' : ' Les actifs déconseillés pendant la grossesse sont écartés.') : '';
+  return (en ? 'This routine has one goal: ' : 'Objectif de cette routine : ') + liste + '. ' + duree + gross;
+}
+
 function renderResult(){
   const r=ST.result;
   if(!r || !r.steps){
@@ -5672,7 +5881,8 @@ function renderResult(){
         ${s.prix ? `<div style="position:absolute;top:12px;right:12px;background:#FDF0E6;border-radius:8px;padding:5px 11px;font-family:Georgia,serif;font-size:15px;font-weight:800;color:#C4726A">${s.prix}</div>` : ""}
       </div>
       <div class="pb">
-        <div class="tags">${(s.ak||[]).slice(0,3).map(a=>`<span class="tag">${a}</span>`).join("")}</div>
+        <div class="tags">${tagsActifsHtml(s)}</div>
+        ${ficheHtml(s)}
 
         <!-- 1. MON SKIN MATCH (seul, gros, action principale) -->
         <button onclick="showWhyAI('${s.key}')" style="width:100%;padding:14px;border-radius:50px;border:none;background:linear-gradient(135deg,#C4726A,#A85A52);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--sans);box-shadow:0 4px 12px rgba(196,114,106,.25);margin-top:10px">
@@ -5703,7 +5913,7 @@ function renderResult(){
 
   const roHtml=(steps,id)=>`<div id="${id}">${steps.map((s,i)=>`<div class="ro-step">
     <div class="ro-num">${i+1}</div>
-    <div class="ro-info"><div class="ro-name">${_escHtml(s.nom)}</div><div class="ro-sub">${_escHtml(s.marque)} · <span style="color:var(--acc2)">${s.moment==='AM'?t('morning_only'):s.moment==='PM'?t('evening_only'):t('both')}</span></div></div>
+    <div class="ro-info"><div class="ro-name">${_escHtml(s.nom)}</div><div class="ro-sub"><span style="color:var(--acc2)">${translateEtape(s.etape)}</span> · ${_escHtml(s.marque)}</div></div>
   </div>`).join("")}</div>`;
 
   const shareHtml=`<div class="share-card">
@@ -5734,15 +5944,18 @@ function renderResult(){
       ${t('share_btn')}
     </button>
     <div id="share-card-wrap" style="display:none">${shareHtml}</div>
+    <p class="intro-routine">${_escHtml(introRoutine(r))}</p>
     <div class="ro">
       <div style="font-size:11px;font-weight:700;color:#2C2C2C;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">${t('order_title')}</div>
-      <div class="ro-tabs">
-        <button class="ro-tab on" id="tab-am" onclick="switchTab('am')">${t('tab_am')}</button>
-        <button class="ro-tab" id="tab-pm" onclick="switchTab('pm')">${t('tab_pm')}</button>
-      </div>
+      <div class="ro-bloc">
+        <div class="ro-bloc-t"><i class=ic-sun></i> ${isEN?'Morning routine':'Routine du matin'}</div>
       ${(ST.skinType==='seche'||ST.skinType==='sensible')?`<div id="cleanse-tip-am" style="background:#F0F7F4;border-left:3px solid #5A8A6E;border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:11px;color:#3D2B1F;line-height:1.5"><strong>${isEN?'Why no cleanser in the morning?':'Pourquoi pas de nettoyant le matin ?'}</strong> ${isEN?'For dry/sensitive skin, washing with cleanser twice a day can damage your skin barrier. Just rinse with water or use a soft micellar water.':'Pour les peaux sèches ou sensibles, se nettoyer 2× par jour au savon abîme la barrière cutanée. Le matin, rince juste à l\'eau ou utilise une eau micellaire douce.'}</div>`:''}
-      ${roHtml(amSteps,"ro-am")}
-      <div id="ro-pm" style="display:none">${roHtml(pmSteps,"").innerHTML||""}</div>
+        ${roHtml(amSteps,"ro-am")}
+      </div>
+      ${pmSteps.length?`<div class="ro-bloc">
+        <div class="ro-bloc-t"><i class=ic-moon></i> ${isEN?'Evening routine':'Routine du soir'}</div>
+        ${roHtml(pmSteps,"ro-pm")}
+      </div>`:''}
     </div>
     ${isPregnancyMode() ? `<div style="background:#EFF3EE;border:1px solid #C6D3C2;border-radius:14px;padding:13px 15px;margin:14px 0;display:flex;gap:10px;align-items:flex-start">
       <span style="font-size:16px;flex-shrink:0">\u2713</span>
@@ -5856,12 +6069,10 @@ function renderResult(){
     if(score){score.style.color=col;}
     if(lbl){lbl.style.color=col;}
   });
-  // fix PM tab
-  const pmWrap=document.getElementById("ro-pm");
-  if(pmWrap)pmWrap.innerHTML=pmSteps.map((s,i)=>`<div class="ro-step"><div class="ro-num">${i+1}</div><div class="ro-info"><div class="ro-name">${_escHtml(s.nom)}</div><div class="ro-sub">${translateEtape(s.etape)} · <span style="color:var(--acc2)">${s.moment==='AM'?t('morning_only'):s.moment==='PM'?t('evening_only'):t('both')}</span></div></div></div>`).join("");
 }
 
 function switchTab(tab){
+  if (!document.getElementById("tab-am")) return;      // onglets remplacés par les blocs matin / soir
   document.getElementById("tab-am").classList.toggle("on",tab==="am");
   document.getElementById("tab-pm").classList.toggle("on",tab==="pm");
   document.getElementById("tab-am").textContent = t('tab_am');
