@@ -73,6 +73,11 @@ def main(massyl_xlsx, pharma_xlsx, sortie):
     r = list(load_workbook(pharma_xlsx, read_only=True)['CATALOGUE COMPLET'].iter_rows(values_only=True))
     PH = {norm(x[0]): dict(code=s(x[0]), marque=s(x[1]), nom=s(x[2]), type=s(x[4])) for x in r[3:] if x[0]}
 
+    # Code-barres porté par plusieurs fiches différentes = erreur de collecte : traité comme absent
+    compte = collections.Counter(norm(m['EAN/GTIN']) for m in MA if norm(m['EAN/GTIN']))
+    for m in MA:
+        if compte.get(norm(m['EAN/GTIN']), 0) > 1:
+            m['EAN/GTIN'] = ''
     # Marque de la liste pharmacie pour chaque marque Massyl : déduite des codes-barres communs
     pm = collections.defaultdict(collections.Counter)
     eans_massyl = set()

@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Construit LE fichier unique du catalogue SkinMatch : le maximum de produits, un produit par ligne.
+
+Sources, par ordre de priorité :
+  1. Catalogue de Massyl (fiches vérifiées ou partielles, composition relevée) ;
+  2. Liste parapharmacie (code-barres, marque, libellé, type de soin, SPF ; pas de composition) ;
+  3. Catalogue actuel de l'app (data/produits.xlsx) : produits recommandés et produits du scan
+     (compositions Open Beauty Facts, non vérifiées).
+Un même code-barres n'apparaît qu'une fois. Les fiches Massyl sans code-barres reçoivent un
+code-barres PROPOSÉ (colonne à part, « à confirmer ») : il n'est jamais recopié dans la colonne
+officielle sans validation humaine.
+
+Le fichier est refait à chaque nouveau lot de Massyl (ne pas le modifier à la main : ses ajouts
+seraient perdus) :
+  python3 tools/fusion_catalogue.py MASSYL.xlsx LISTE_PARAPHARMACIE.xlsx [SORTIE.xlsx]
+"""
+import collections, datetime, os, re, sys
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Font, PatternFill
+from openpyxl.cell import WriteOnlyCell
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from preparer_validation import mots, score, norm, s  # mêmes règles de rapprochement
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+SORTIE = os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx')
+EXTRA = ['Origine', 'Libellé parapharmacie', 'SPF', 'Code-barres proposé (à confirmer)', 'Ressemblance',
+         'Alerte']
+CAT = {  # type de soin de la liste parapharmacie → catégorie du catalogue Massyl
+    'Crème / baume / fluide': 'Crèmes hydratantes', 'Sérum / concentré': 'Sérums',
+    'Nettoyant / démaquillant': 'Nettoyants', 'Masque': 'Masques', 'Lèvres': 'Soins des lèvres',
+    'Contour des yeux': 'Contour des yeux', 'Gommage / peeling': 'Exfoliants',
+    'Lotion / tonique / eau': 'Toniques et essences', 'Solaire / après-soleil': 'Soins solaires',
+}
+
+
+def ean13(code):
+    c = re.sub(r'\D', '', s(code))
+    return c.zfill(13) if 8 <= len(c) <= 13 else c
+
+
+def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
+    # ── 1. Massyl ──
+    r = list(load_workbook(massyl_xlsx, read_only=True)['Catalogue complet'].iter_rows(values_only=True))
+    H = [s(c) for c in r[0]]
+    MA = [dict(zip(H, x)) for x in r[1:]]
+    # ── 2. Parapharmacie ──
+    r = list(load_workbook(pharma_xlsx, read_only=True)['CATALOGUE COMPLET'].iter_rows(values_only=True))
+    PH = {}
+    for x in r[3:]:
+        if x[0] and norm(x[0]):
+            PH[norm(x[0])] = dict(code=ean13(x[0]), marque=s(x[1]), nom=s(x[2]), cat=s(x[3]), type=s(x[4]), spf=s(x[5]))
+
+    # Code-barres porté par plusieurs fiches Massyl différentes : erreur de collecte, jamais considéré comme sûr
+    compte = collections.Counter(norm(e) for m in MA for e in set(re.split(r'[;,/\s]+', s(m['EAN/GTIN']))) if norm(e))
+    partages = {e for e, n in compte.items() if n > 1}
+    ean_sur = lambda m: [norm(e) for e in re.split(r'[;,/\s]+', s(m['EAN/GTIN'])) if norm(e) and norm(e) not in partages]
+
+    vus = set()
+    eans_massyl = {}
+    marque_ph = collections.defaultdict(collections.Counter)
+    for m in MA:
+        m['_mots'] = mots(m['Nom officiel'], m['Marque'])
+        for e in ean_sur(m):
+            if e:
+                eans_massyl[e] = m
+                if e in PH:
+                    marque_ph[s(m['Marque'])][PH[e]['marque']] += 1
+    ph_vers_marque = {}
+    for marque, c in marque_ph.items():
+        ph_vers_marque[c.most_common(1)[0][0]] = marque           # « ROCHE P » → « La Roche-Posay »
+
+    # Codes-barres proposés pour les fiches Massyl qui n'en ont pas (même marque, meilleur nom)
+    candidats = collections.defaultdict(list)
+    for e, p in PH.items():
+        if e not in eans_massyl:
+            p['_mots'] = mots(p['nom'], p['marque'])
+            candidats[p['marque']].append((e, p))
+    inverse = {v: k for k, v in ph_vers_marque.items()}
+    propose = {}                                                  # ID Massyl → (ean, libellé, score)
+    doublon = {}                                                  # ean pharmacie → ID Massyl
+    for m in MA:
+        if ean_sur(m):
+            continue
+        cands = candidats.get(inverse.get(s(m['Marque'])), [])
+        if not cands:
+            continue
+        e, p = max(cands, key=lambda c: score(m['_mots'], c[1]['_mots']))
+        sc = score(m['_mots'], p['_mots'])
+        if sc >= 0.5:
+            propose[s(m['ID produit'])] = (p['code'], p['nom'], sc)
+            doublon.setdefault(e, s(m['ID produit']))
+
+    # ── 3. App ──
+    wb = load_workbook(os.path.join(ROOT, 'data', 'produits.xlsx'), read_only=True)
+    pr = list(wb['Produits'].iter_rows(values_only=True)); phd = pr[0]
+    APP_P = [dict(zip(phd, x)) for x in pr[1:] if x[0]]
+    cr = list(wb['Catalogue'].iter_rows(values_only=True)); chd = cr[0]
+    APP_C = [dict(zip(chd, x)) for x in cr[1:]]
+
+    lignes = []
+    vide = lambda: {h: '' for h in H}
+
+    # Massyl d'abord
+    for m in MA:
+        d = {h: m.get(h) for h in H}
+        surs = ean_sur(m)
+        e = surs[0] if surs else ''
+        if norm(m['EAN/GTIN']) in partages:
+            d['EAN/GTIN'] = ''          # code faux retiré de la colonne officielle (conservé dans « Alerte »)
+        p = PH.get(e) if e else None
+        pro = propose.get(s(m['ID produit']))
+        d.update({'Origine': 'Massyl', 'Libellé parapharmacie': p['nom'] if p else '', 'SPF': p['spf'] if p else '',
+                  'Code-barres proposé (à confirmer)': pro[0] if pro else '',
+                  'Ressemblance': pro[2] if pro else '',
+                  'Alerte': ('Code-barres ' + s(m['EAN/GTIN']) + f' porté par {compte[norm(m["EAN/GTIN"])]} fiches : '
+                             'erreur de collecte probable, à corriger') if norm(m['EAN/GTIN']) in partages else ''})
+        if pro:
+            d['Libellé parapharmacie'] = pro[1] + ' (proposé)'
+        lignes.append(d)
+        vus.update(surs)
+
+    # Produits recommandés de l'app (fiches complètes de l'app, composition souvent partielle)
+    for a in APP_P:
+        e = norm(a['code_barres'])
+        if e and e in vus:
+            continue
+        p = PH.get(e) if e else None
+        d = vide()
+        d.update({'ID produit': 'APP-' + s(a['id']), 'Marque': s(a['marque']), 'Nom officiel': s(a['nom']),
+                  'Catégorie': s(a['categorie']), 'Sous-catégorie': s(a['type_produit']),
+                  'Liste INCI complète (ordre officiel)': ', '.join(x.strip() for x in s(a['composition_inci']).split(' ; ') if x.strip()),
+                  'Source INCI': 'App SkinMatch (' + (s(a['source']) or 'saisie manuelle') + ')',
+                  'Prix observé': s(a['prix']), 'EAN/GTIN': ean13(a['code_barres']) if e else '',
+                  'Statut qualité': 'APP – COMPOSITION À VÉRIFIER', 'Origine': 'App (produit recommandé)',
+                  'Libellé parapharmacie': p['nom'] if p else '', 'SPF': p['spf'] if p else '',
+                  'Alerte': ('Doublon possible de ' + doublon[e]) if e in doublon else ''})
+        lignes.append(d)
+        if e:
+            vus.add(e)
+
+    # Parapharmacie (le gros du volume) : code-barres sûr, pas encore de composition
+    app_c = {norm(c['code_barres']): c for c in APP_C if norm(c['code_barres'])}
+    for e, p in PH.items():
+        if e in vus:
+            continue
+        c = app_c.get(e, {})
+        inci = s(c.get('composition_inci'))
+        d = vide()
+        d.update({'ID produit': 'PHA-' + p['code'], 'Marque': ph_vers_marque.get(p['marque'], p['marque']),
+                  'Nom officiel': p['nom'], 'Catégorie': ('Soins du corps' if p['cat'].startswith('Corps') else 'Soins solaires' if p['cat'] == 'Solaire'
+                               else CAT.get(p['type'], 'Autres catégories')),
+                  'Sous-catégorie': p['type'], 'Pays de commercialisation': 'France',
+                  'Liste INCI complète (ordre officiel)': inci,
+                  'Source INCI': 'Open Beauty Facts (non vérifiée)' if inci else '',
+                  'EAN/GTIN': p['code'], 'Disponibilité France': 'Oui (liste parapharmacie 17/08/2026)',
+                  'Statut qualité': 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER',
+                  'Origine': 'Liste parapharmacie', 'Libellé parapharmacie': p['nom'], 'SPF': p['spf'],
+                  'Alerte': ('Doublon possible de ' + doublon[e]) if e in doublon else ''})
+        lignes.append(d)
+        vus.add(e)
+
+    # Reste du catalogue du scan (Open Beauty Facts)
+    for e, c in app_c.items():
+        if e in vus:
+            continue
+        inci = s(c.get('composition_inci'))
+        d = vide()
+        d.update({'ID produit': 'OBF-' + ean13(c['code_barres']), 'Marque': s(c.get('marque')),
+                  'Nom officiel': s(c.get('nom')), 'Sous-catégorie': s(c.get('type_produit')),
+                  'Liste INCI complète (ordre officiel)': inci,
+                  'Source INCI': 'Open Beauty Facts (non vérifiée)' if inci else '',
+                  'EAN/GTIN': ean13(c['code_barres']),
+                  'Statut qualité': 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER',
+                  'Origine': 'Open Beauty Facts'})
+        lignes.append(d)
+        vus.add(e)
+
+    # ── Écriture ──
+    out = Workbook(write_only=True)
+    cols = H + EXTRA
+    gras = Font(bold=True); fond = PatternFill('solid', fgColor='F6E9E6')
+    syn = out.create_sheet('Synthèse')
+    origine = collections.Counter(l['Origine'] for l in lignes)
+    statut = collections.Counter(s(l['Statut qualité']) for l in lignes)
+    avec_inci = sum(1 for l in lignes if s(l['Liste INCI complète (ordre officiel)']))
+    avec_ean = sum(1 for l in lignes if s(l['EAN/GTIN']))
+    for row in [
+        ['Catalogue unifié SkinMatch', f'généré le {datetime.date.today().isoformat()}'],
+        ['Ne pas modifier à la main : refait à chaque lot de Massyl avec tools/fusion_catalogue.py', ''],
+        [],
+        ['Produits au total', len(lignes)],
+        ['Avec code-barres', avec_ean],
+        ['Avec une composition', avec_inci],
+        ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
+        ['Fiches Massyl dont le code-barres est partagé avec d\'autres fiches (erreur de collecte)',
+         sum(1 for m in MA if norm(m['EAN/GTIN']) in partages)],
+        [],
+        ['Par origine', ''], *[[f'   {k}', v] for k, v in origine.most_common()],
+        [],
+        ['Par statut', ''], *[[f'   {k}', v] for k, v in statut.most_common()],
+        [],
+        ['Règle', 'Un code-barres « proposé » vient d\'un rapprochement par nom : il ne passe dans EAN/GTIN '
+                  'qu\'après validation (classeur validation_rapprochements.xlsx).'],
+        ['Règle', 'Seules les fiches VÉRIFIÉ ou PARTIEL servent au filtre allergies et grossesse ; les autres '
+                  'compositions sont indicatives.'],
+    ]:
+        syn.append(row)
+    ws = out.create_sheet('Catalogue')
+    ws.freeze_panes = 'D2'
+    entete = []
+    for c in cols:
+        cell = WriteOnlyCell(ws, value=c); cell.font = gras; cell.fill = fond; entete.append(cell)
+    ws.append(entete)
+    for l in lignes:
+        ws.append([l.get(c, '') if not hasattr(l.get(c), 'date') else l.get(c).date().isoformat() for c in cols])
+    out.save(sortie)
+    print(f'{sortie} : {len(lignes)} produits · {avec_ean} avec code-barres · {avec_inci} avec composition')
+    for k, v in origine.most_common():
+        print(f'   {k} : {v}')
+    print(f'   codes-barres proposés aux fiches Massyl : {len(propose)}')
+    print(f'   fiches Massyl à code-barres partagé : {sum(1 for m in MA if norm(m["EAN/GTIN"]) in partages)} '
+          f'({len(partages)} codes)')
+    return 0
+
+
+if __name__ == '__main__':
+    if len(sys.argv) not in (3, 4):
+        print(__doc__); sys.exit(1)
+    sys.exit(main(*sys.argv[1:]))
