@@ -14,7 +14,7 @@ Le fichier est refait à chaque nouveau lot de Massyl (ne pas le modifier à la 
 seraient perdus) :
   python3 tools/fusion_catalogue.py MASSYL.xlsx LISTE_PARAPHARMACIE.xlsx [SORTIE.xlsx]
 """
-import collections, datetime, os, re, sys
+import unicodedata, collections, datetime, os, re, sys
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.cell import WriteOnlyCell
@@ -37,6 +37,60 @@ CAT = {  # type de soin de la liste parapharmacie → catégorie du catalogue Ma
 def ean13(code):
     c = re.sub(r'\D', '', s(code))
     return c.zfill(13) if 8 <= len(c) <= 13 else c
+
+
+# Libellés abrégés de la parapharmacie → mots complets (« A-PIG SOIN NT FL50ML » = anti-pigment soin nuit)
+ABREV = {'jr': 'jour', 'j': 'jour', 'nt': 'nuit', 'n': 'nuit', 'yx': 'yeux', 'contour': 'yeux', 'cr': 'creme',
+         'ser': 'serum', 'huil': 'huile', 'hle': 'huile', 'baum': 'baume', 'spr': 'spray', 'sp': 'spray',
+         'brum': 'brume', 'fld': 'fluide', 'flde': 'fluide', 'gomm': 'gommage', 'teint': 'teinte', 'vis': 'visage',
+         'main': 'mains', 'pied': 'pieds', 'lev': 'levres', 'levre': 'levres', 'douche': 'corps', 'masq': 'masque',
+         'rec': 'recharge', 'rech': 'recharge', 'eco': 'recharge', 'hf': 'hyaluron',
+         'epigenetiq': 'longevity', 'epigenetique': 'longevity', 'pn': 'normale', 'ps': 'seche',
+         'enf': 'enfant', 'kids': 'enfant', 'after': 'apres', 'cof': 'coffret', 'kit': 'coffret'}
+# Mots qui distinguent deux produits : présents des deux côtés mais différents → pas le même produit.
+CONTRAIRES = [{'jour', 'nuit', 'yeux'},
+              {'creme', 'serum', 'huile', 'baume', 'spray', 'brume', 'fluide', 'gel', 'lait', 'mousse', 'masque',
+               'lotion', 'gommage', 'emollient', 'peeling', 'soin'},
+              {'visage', 'corps', 'mains', 'pieds', 'levres'},
+              {'longevity', 'elasticity', '3x', 'volume', 'extra'},          # sous-gammes Hyaluron-Filler
+              {'pigment', 'oil', 'sensitive', 'photoaging', 'hydro', 'leb', 'rougeurs'},
+              {'normale', 'seche'}]
+# Présents d'un seul côté → autre produit (teinté ou non, recharge ou non, gamme absente du libellé).
+OBLIGATOIRES = [{'teinte'}, {'recharge'}, {'enfant'}, {'apres'}, {'coffret'},
+                {'atopicontrol', 'aquaphor', 'urearepair', 'ph5', 'dermopure', 'hyaluron', 'dermatoclean'}]
+
+
+def _termes(nom):
+    t = re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFD', s(nom).lower()).encode('ascii', 'ignore').decode())
+    out = {ABREV.get(w, w) for w in t.split()}
+    if re.search(r'\d\s*(ml|m|g)\s*\+\s*[a-z]', s(nom).lower()):   # « 50ML+EAU MICE » : coffret avec un 2e produit
+        out.add('coffret')
+    return out
+
+
+def _dans(termes, groupe):
+    """Mots du groupe présents, abréviations comprises (« elas » = elasticity, « pig » = pigment)."""
+    return {w for w in groupe for t in termes
+            if t == w or (len(t) >= 3 and w.startswith(t)) or (len(w) >= 3 and t.startswith(w))}
+
+
+def compatible(nom_a, nom_b):
+    """Faux si les deux noms se contredisent (jour/nuit, gel/huile, visage/corps, gamme, SPF, teinté…)."""
+    a, b = _termes(nom_a), _termes(nom_b)
+    for g in CONTRAIRES:
+        ga, gb = _dans(a, g), _dans(b, g)
+        if ga and gb and not ga & gb:
+            return False
+    for g in OBLIGATOIRES:
+        ga, gb = _dans(a, g), _dans(b, g)
+        if (ga or gb) and not ga & gb:
+            return False
+    sa = set(re.findall(r'spf\s*(\d+)', ' '.join(a) + ' ' + s(nom_a).lower()))
+    sb = set(re.findall(r'spf\s*(\d+)', s(nom_b).lower()))
+    if sa and sb and not sa & sb:
+        return False
+    # Produit solaire d'un côté seulement (« ENF50+ », « FLD50+ ») : pas le même produit
+    return bool(sa) or not re.search(r'spf\s*\d+|\d+\+', s(nom_b).lower())
 
 
 def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
@@ -85,11 +139,30 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         cands = candidats.get(inverse.get(s(m['Marque'])), [])
         if not cands:
             continue
+        cands = [c for c in cands if compatible(m['Nom officiel'], c[1]['nom'])]
+        if not cands:
+            continue
         e, p = max(cands, key=lambda c: score(m['_mots'], c[1]['_mots']))
         sc = score(m['_mots'], p['_mots'])
         if sc >= 0.5:
             propose[s(m['ID produit'])] = (p['code'], p['nom'], sc)
             doublon.setdefault(e, s(m['ID produit']))
+
+    # Un même code proposé à plusieurs fiches de noms différents : seule la plus ressemblante le garde
+    # (égalité → personne : trop incertain). Deux fiches au nom identique (doublon Massyl) le gardent toutes.
+    par_code = collections.defaultdict(list)
+    for i, (code, _, sc) in propose.items():
+        par_code[code].append((sc, i))
+    nom_de = {s(m['ID produit']): s(m['Nom officiel']).lower() for m in MA}
+    for code, l in par_code.items():
+        if len({nom_de[i] for _, i in l}) < 2:
+            continue
+        l.sort(reverse=True)
+        haut = [i for sc, i in l if sc == l[0][0]]
+        garde = {i for _, i in l if nom_de[i] == nom_de[haut[0]]} if len({nom_de[i] for i in haut}) == 1 else set()
+        for _, i in l:
+            if i not in garde:
+                del propose[i]
 
     # ── 3. App ──
     wb = load_workbook(os.path.join(ROOT, 'data', 'produits.xlsx'), read_only=True)
