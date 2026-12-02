@@ -2,7 +2,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert");
-const { computeStats, nextActivity, isAdmin, weekKey } = require("../stats-core");
+const stats = require("../stats-core");
+const { computeStats, nextActivity, isAdmin, weekKey } = stats;
 
 const NOW = new Date("2026-11-25T12:00:00Z");          // mercredi ; semaine du lundi 23/11
 const ago = (d) => new Date(NOW.getTime() - d * 86400000).toISOString();
@@ -78,4 +79,17 @@ test("accès administrateur : e-mail vérifié et présent dans la liste", () =>
   assert.strictEqual(isAdmin({ email: "pirate@example.com", email_verified: true }, "admin@example.com"), false);
   assert.strictEqual(isAdmin({ email: "admin@example.com", email_verified: true }, ""), false);
   assert.strictEqual(isAdmin(null, "admin@example.com"), false);
+});
+
+test("contributions : regroupées par code-barres, accord sur la composition, sans auteur", () => {
+  const c = (ean, inci, extra) => Object.assign({ ean, nom: "Gel", marque: "X", inci, via: "photo", complete: true, addedAt: "2026-12-02T10:00:00Z", validated: false, addedBy: "alice" }, extra);
+  const out = stats.regrouperContributions([
+    c("3600000000001", "AQUA, GLYCERIN, PARFUM."), c("3600000000001", "aqua ,glycerin,  parfum"), c("3600000000001", "AQUA, ALCOHOL", { via: "saisie", complete: false }),
+    c("3600000000002", "AQUA, GLYCERIN"), c("3600000000003", "AQUA, X", { validated: true }), c("pas-un-code", "AQUA, X")
+  ], [{ ean: "3600000000004", nom: "Crème inconnue", marque: "Y", addedAt: "2026-12-01", validated: false }]);
+  assert.deepStrictEqual(out.map((x) => x.ean), ["3600000000001", "3600000000002", "3600000000004"]);
+  assert.strictEqual(out[0].accord, 2); assert.strictEqual(out[0].variantes, 2); assert.strictEqual(out[0].inci, "AQUA,GLYCERIN,PARFUM");
+  assert.strictEqual(out[0].photo, 2); assert.strictEqual(out[0].saisie, 1);
+  assert.strictEqual(out[2].accord, 0); assert.strictEqual(out[2].nom, "Crème inconnue");
+  assert.ok(!JSON.stringify(out).includes("alice"));
 });

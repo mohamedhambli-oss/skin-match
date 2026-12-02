@@ -126,14 +126,21 @@ exports.stats = onRequest({
 
   try {
     const db = admin.firestore();
-    const [u, r] = await Promise.all([
+    const [u, r, ci, ce] = await Promise.all([
       db.collection("users").select("createdAt", "lastSeen", "activeWeeks", "updatedAt").get(),
-      db.collection("tolerance_reports").select("k", "v", "s", "g", "sem").get()
+      db.collection("tolerance_reports").select("k", "v", "s", "g", "sem").get(),
+      // Propositions de produits non encore validées (jamais l'identifiant de l'auteur)
+      db.collection("inci_contributions").where("validated", "==", false)
+        .select("ean", "nom", "marque", "inci", "via", "complete", "addedAt").limit(3000).get(),
+      db.collection("community_eans").where("validated", "==", false)
+        .select("ean", "nom", "marque", "addedAt").limit(3000).get()
     ]);
     const users = u.docs.map((d) => ({ createdAt: d.get("createdAt"), lastSeen: d.get("lastSeen"),
       activeWeeks: d.get("activeWeeks"), hasRoutine: !!d.get("updatedAt") }));
     res.set("Cache-Control", "private, no-store");
-    res.json(stats.computeStats({ users, reports: r.docs.map((d) => d.data()), now: new Date() }));
+    const resultat = stats.computeStats({ users, reports: r.docs.map((d) => d.data()), now: new Date() });
+    resultat.contributions = stats.regrouperContributions(ci.docs.map((d) => d.data()), ce.docs.map((d) => d.data()));
+    res.json(resultat);
   } catch (e) {
     logger.error("stats_failed", { message: e.message });
     res.status(500).json({ error: "internal" });
@@ -183,10 +190,11 @@ exports.cleanupDeletedUser = functionsV1.region("europe-west1").auth.user().onDe
   batch.delete(db.doc("feedbacks/" + uid));
   batch.delete(db.doc("push/" + uid));
   const contribs = await db.collection("community_eans").where("addedBy", "==", uid).get();
-  contribs.forEach((d) => {
+  const compos = await db.collection("inci_contributions").where("addedBy", "==", uid).get();
+  [...contribs.docs, ...compos.docs].forEach((d) => {
     if (d.get("validated") === true) batch.update(d.ref, { addedBy: "deleted-user" });
     else batch.delete(d.ref);
   });
   await batch.commit();
-  logger.info("user_data_deleted", { contributions: contribs.size });
+  logger.info("user_data_deleted", { contributions: contribs.size + compos.size });
 });

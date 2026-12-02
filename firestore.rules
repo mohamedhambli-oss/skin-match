@@ -56,6 +56,28 @@ service cloud.firestore {
                     && resource.data.validated == false;
     }
 
+    // Compositions proposées par les utilisateurs (photo de l'emballage lue par l'IA, ou saisie),
+    // une par personne et par produit (identifiant = code-barres + « _ » + uid). Rien n'entre dans
+    // la base produits sans validation humaine. Lecture : l'auteur seulement ; le tableau de bord
+    // lit les propositions côté serveur (Admin SDK).
+    match /inci_contributions/{id} {
+      allow get: if signedIn() && resource.data.addedBy == request.auth.uid;
+      allow create: if signedIn()
+        && id == request.resource.data.ean + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['ean', 'nom', 'marque', 'inci', 'via', 'complete', 'addedBy', 'addedAt', 'validated'])
+        && request.resource.data.ean is string && request.resource.data.ean.matches('^[0-9]{8,14}$')
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 120
+        && request.resource.data.marque is string && request.resource.data.marque.size() <= 80
+        && request.resource.data.inci is string && request.resource.data.inci.size() >= 10 && request.resource.data.inci.size() <= 4000
+        && request.resource.data.via in ['photo', 'saisie']
+        && request.resource.data.complete is bool
+        && request.resource.data.addedBy == request.auth.uid
+        && request.resource.data.addedAt is string
+        && request.resource.data.validated == false;
+      allow update, list: if false;
+      allow delete: if signedIn() && resource.data.addedBy == request.auth.uid && resource.data.validated == false;
+    }
+
     // Retours de tolérance partagés anonymement (case à cocher, décochée par défaut).
     // Aucun identifiant : création seule, par un utilisateur connecté, champs fermés et bornés ;
     // lecture réservée au serveur (Admin SDK) pour les statistiques agrégées.

@@ -101,3 +101,20 @@ test("scan : points par zone et niveau, nettoyés et bornés", () => {
   const ancien = core.sanitizeResult(req, JSON.stringify({ skinType: "grasse", skinTypeLabel: "Grasse", confidence: "Elevee", description: "d", concerns: ["pores"], advice: "a", prefilledConcerns: [] }));
   assert.deepStrictEqual([ancien.skinType, ancien.points], ["grasse", []]);
 });
+
+test("inci : photo d'emballage, liste recopiée, nettoyée et bornée", () => {
+  const req = core.validateRequest({ task: "inci", image: "QUJD", lang: "fr" });
+  assert.strictEqual(req.task, "inci");
+  assert.throws(() => core.validateRequest({ task: "inci", image: "pas une image" }), core.BadRequest);
+  const corps = core.buildGeminiBody(req, "gemini-2.5-flash");
+  assert.match(corps.contents[0].parts[1].text, /DONNÉE/);
+  assert.strictEqual(corps.generationConfig.temperature, 0);
+  const r = core.sanitizeResult(req, JSON.stringify({ lisible: true, complete: true,
+    inci: "Ingredients: AQUA,\n GLYCERIN, <script>x</script> PARFUM", nom: "Crème\u0007 test", marque: "M" }));
+  assert.strictEqual(r.inci, "AQUA, GLYCERIN, script x /script PARFUM");
+  assert.strictEqual(r.lisible, true); assert.strictEqual(r.complete, true); assert.strictEqual(r.nom, "Crème test");
+  const flou = core.sanitizeResult(req, '{"lisible":true,"inci":"AQ"}');
+  assert.deepStrictEqual([flou.lisible, flou.inci, flou.complete], [false, "", false]);
+  assert.strictEqual(core.sanitizeResult(req, JSON.stringify({ lisible: true, inci: "A, ".repeat(3000) })).inci.length <= 4000, true);
+  assert.strictEqual(core.DAILY_LIMITS.inci, 10);
+});

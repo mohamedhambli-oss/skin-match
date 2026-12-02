@@ -126,4 +126,39 @@ function isAdmin(token, adminEmails) {
   return list.includes(token.email.toLowerCase());
 }
 
-module.exports = { computeStats, nextActivity, isAdmin, weekKey, MIN_ECHANTILLON };
+// Produits proposés par les utilisateurs, regroupés par code-barres (rien n'est validé ici).
+//   compos : [{ ean, nom, marque, inci, via, complete, addedAt, validated }]   — compositions (photo ou saisie)
+//   noms   : [{ ean, nom, marque, addedAt, validated }]                       — produits inconnus (nom seul)
+// « accord » = nombre de personnes ayant envoyé exactement la même composition : plus il est haut,
+// plus la composition est fiable. Aucun identifiant d'utilisateur n'est renvoyé.
+const cleInci = (t) => String(t || "").toUpperCase().replace(/\s*,\s*/g, ",").replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim();
+function regrouperContributions(compos = [], noms = [], max = 300) {
+  const par = {};
+  const fiche = (ean) => (par[ean] = par[ean] || { ean, noms: {}, marques: {}, incis: {}, complete: 0, photo: 0, saisie: 0, n: 0, nomSeul: 0, dernier: "" });
+  const plus = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
+  for (const c of compos) {
+    if (!c || c.validated === true || !/^\d{8,14}$/.test(String(c.ean || ""))) continue;
+    const f = fiche(c.ean);
+    f.n++; plus(f.noms, String(c.nom || "").trim()); plus(f.marques, String(c.marque || "").trim());
+    const k = cleInci(c.inci);
+    if (k) f.incis[k] = (f.incis[k] || 0) + 1;
+    if (c.complete === true) f.complete++;
+    if (c.via === "photo") f.photo++; else f.saisie++;
+    const d = String(c.addedAt || ""); if (d > f.dernier) f.dernier = d;
+  }
+  for (const c of noms) {
+    if (!c || c.validated === true || !/^\d{8,14}$/.test(String(c.ean || ""))) continue;
+    const f = fiche(c.ean);
+    f.nomSeul++; plus(f.noms, String(c.nom || "").trim()); plus(f.marques, String(c.marque || "").trim());
+    const d = String(c.addedAt || ""); if (d > f.dernier) f.dernier = d;
+  }
+  const top = (o) => Object.keys(o).sort((a, b) => o[b] - o[a])[0] || "";
+  return Object.values(par).map((f) => {
+    const inci = top(f.incis);
+    return { ean: f.ean, nom: top(f.noms).slice(0, 120), marque: top(f.marques).slice(0, 80), propositions: f.n + f.nomSeul,
+             compositions: f.n, accord: inci ? f.incis[inci] : 0, variantes: Object.keys(f.incis).length,
+             inci: inci.slice(0, 4000), complete: f.complete, photo: f.photo, saisie: f.saisie, dernier: f.dernier.slice(0, 10) };
+  }).sort((a, b) => (b.accord - a.accord) || (b.propositions - a.propositions) || (b.dernier > a.dernier ? 1 : -1)).slice(0, max);
+}
+
+module.exports = { computeStats, nextActivity, isAdmin, weekKey, regrouperContributions, MIN_ECHANTILLON };

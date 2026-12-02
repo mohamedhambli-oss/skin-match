@@ -114,6 +114,14 @@
       <div class="note" id="tol-note"></div>
       <div class="scroll"><table id="t-tol"></table></div>
     </section>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0">Produits proposés par les utilisateurs</h2>
+        <button class="btn" id="export-contrib">Exporter (CSV)</button>
+      </div>
+      <div class="note">Compositions photographiées ou saisies par les clients, et produits inconnus signalés par leur nom. Rien n'entre dans la base sans validation. « Accord » : nombre de personnes ayant envoyé exactement la même composition (2 ou plus = fiable).</div>
+      <div class="scroll"><table id="t-contrib"></table></div>
+    </section>
   </main>
 </div>
 
@@ -205,10 +213,36 @@
           '<td class="muted">' + (sy || "—") + '</td></tr>';
       }).join("") + '</tbody>' : '<tbody><tr><td class="muted">Aucun retour de tolérance pour l\'instant.</td></tr></tbody>';
 
+    var co = d.contributions || [];
+    window._contributions = co;
+    document.getElementById("t-contrib").innerHTML = co.length ? '<thead><tr><th>Code-barres</th><th>Produit</th><th class="num">Propositions</th><th class="num">Accord</th><th>Composition proposée</th><th>Dernière</th></tr></thead><tbody>' +
+      co.slice(0, 150).map(function (x) {
+        return '<tr><td class="muted" style="font-family:monospace">' + esc(x.ean) + '</td>' +
+          '<td>' + esc((x.marque ? x.marque + " · " : "") + (x.nom || "—")) + (x.variantes > 1 ? ' <span class="tag alert">' + n(x.variantes) + ' versions</span>' : "") + '</td>' +
+          '<td class="num">' + n(x.propositions) + '</td>' +
+          '<td class="num">' + (x.accord ? n(x.accord) + (x.accord >= 2 ? ' <span class="tag">fiable</span>' : "") : "—") + '</td>' +
+          '<td class="muted" style="max-width:420px">' + (x.inci ? '<details><summary>' + esc(x.inci.slice(0, 70)) + (x.inci.length > 70 ? "…" : "") + '</summary>' + esc(x.inci) + '</details>' : "nom seulement") +
+          (x.inci && !x.complete ? ' <span class="tag">liste peut-être incomplète</span>' : "") + '</td>' +
+          '<td class="muted">' + esc(x.dernier) + '</td></tr>';
+      }).join("") + '</tbody>' : '<tbody><tr><td class="muted">Aucune proposition pour l\'instant.</td></tr></tbody>';
+
     document.getElementById("login").classList.add("hidden");
     document.getElementById("dash").classList.remove("hidden");
     document.getElementById("actions").classList.remove("hidden");
   };
+
+  // Export pour l'intégration au catalogue (séparateur « ; », encodage UTF-8 lisible par Excel)
+  document.getElementById("export-contrib").addEventListener("click", function () {
+    var co = window._contributions || [];
+    var cel = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var lignes = [["code_barres", "marque", "nom", "composition_inci", "propositions", "accord", "versions", "liste_complete", "photos", "saisies", "derniere"]]
+      .concat(co.map(function (x) { return [x.ean, x.marque, x.nom, x.inci, x.propositions, x.accord, x.variantes, x.complete, x.photo, x.saisie, x.dernier]; }));
+    var csv = "\ufeff" + lignes.map(function (l) { return l.map(cel).join(";"); }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "skinmatch_propositions_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
 })();
 </script>
 

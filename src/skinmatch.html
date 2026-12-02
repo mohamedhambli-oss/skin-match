@@ -744,6 +744,17 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
 .ro-tab{flex:1;padding:9px;border-radius:50px;border:1.5px solid var(--bdr);background:var(--surf);cursor:pointer;font-size:12px;font-weight:600;color:var(--mut);font-family:var(--sans)}
 .ro-tab.on{border-color:var(--acc);background:var(--blush);color:var(--acc2)}
 .ro-step{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.compo-bloc{margin:14px 0 4px;padding:14px;border-radius:14px;background:#FDF8F5;border:1px solid var(--bdr);text-align:left}
+.compo-titre{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#3D2B1F;margin-bottom:6px}
+.compo-txt{font-size:12.5px;line-height:1.5;color:#6E5A50;margin:0 0 10px}
+.compo-note{font-size:11px;line-height:1.45;color:#8B6F5E;margin:10px 0 0}
+.compo-erreur{font-size:12.5px;line-height:1.5;color:#8A2E26;background:#FCEEEE;border-radius:10px;padding:9px 11px;margin:0 0 10px}
+.compo-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:13px;border-radius:50px;border:none;background:#C4726A;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.compo-lien{display:block;width:100%;margin-top:8px;padding:8px;border:none;background:none;color:#A85A52;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:underline}
+.compo-champ{display:block;width:100%;box-sizing:border-box;padding:11px 13px;border-radius:12px;border:1.5px solid var(--bdr);font-size:14px;font-family:inherit;outline:none;margin-bottom:8px;background:#fff;color:#3D2B1F}
+textarea.compo-champ{font-size:12.5px;line-height:1.5;resize:vertical;min-height:110px}
+.compo-attente{display:flex;align-items:center;gap:10px;font-size:13px;color:#6E5A50;padding:6px 0}
+.compo-spin{width:22px;height:22px;flex-shrink:0;border:3px solid var(--rose);border-top-color:#C4726A;border-radius:50%;animation:spin 1s linear infinite}
 .lum{border-radius:20px;padding:3px 9px;font-size:10px;font-weight:700;backdrop-filter:blur(4px);display:inline-flex;align-items:center;gap:4px}
 .lum-attente{background:rgba(0,0,0,.65);color:#fff}.lum-ok{background:#E3F1E4;color:#24582E}.lum-sombre,.lum-vive{background:#FDEBD3;color:#7A4A0E}
 .lum-conseil{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FDF4E3;color:#7A4A0E;font-size:12.5px;line-height:1.45}
@@ -1828,7 +1839,7 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
     <h3 style="margin-top:20px;font-family:Georgia,serif;font-size:18px;color:#3D2B1F">1. Responsable du traitement</h3>
     <p style="font-size:13px;line-height:1.7;color:#5A4A42">Le responsable du traitement est l'éditeur de SkinMatch : <mark class="legal-todo" style="background:#FFF3B0;padding:0 3px">[À compléter : raison sociale, forme juridique, adresse du siège]</mark>. Contact pour toute question sur vos données : <a href="mailto:contact@skinmatch.app" style="color:#C4726A">contact@skinmatch.app</a>.</p>
     <h3 style="margin-top:20px;font-family:Georgia,serif;font-size:18px;color:#3D2B1F">2. Données traitées et bases légales</h3>
-    <ul style="font-size:13px;line-height:1.7;color:#5A4A42;padding-left:20px"><li><strong>Compte</strong> (prénom, e-mail, mot de passe chiffré par Firebase) — exécution du service (art. 6.1.b RGPD).</li><li><strong>Activité du compte</strong> (date d'inscription, dernier jour d'utilisation, semaines d'utilisation sur les six derniers mois) — intérêt légitime (art. 6.1.f) : mesurer, uniquement sous forme de statistiques globales, si l'application rend service dans la durée.</li><li><strong>Profil peau et routine</strong> (type de peau, tranche d'âge, préoccupations, budget, produits retenus) — exécution du service.</li><li><strong>Données de santé</strong> : grossesse ou allaitement, allergies, carnation (phototype). Elles servent à écarter les produits déconseillés. Elles ne sont enregistrées dans votre compte qu'avec votre <strong>consentement explicite</strong> (art. 9.2.a RGPD) ; sans lui, elles restent sur votre appareil.</li><li><strong>Cycle menstruel</strong> : stocké uniquement sur votre appareil, jamais transmis.</li><li><strong>Photos de peau</strong> (suivi avant/après) : stockées uniquement sur votre appareil.</li><li><strong>Retours de tolérance</strong> (produit bien toléré, sans effet, ou réaction et ses symptômes) : sur votre appareil ; dans votre compte seulement avec votre consentement aux données de santé. Ils servent à ne plus vous recommander un produit qui vous a fait réagir. Si vous cochez la case de partage anonyme, le retour est enregistré sans identifiant ni e-mail (produit, symptômes, type de peau, tranche d'âge, préoccupation principale, mois) afin d'améliorer les recommandations ; n'étant rattaché à aucun compte, il ne peut plus être supprimé ensuite.</li><li><strong>Intelligence artificielle</strong> : la photo de peau, le texte libre et les questions posées au Skin Coach (accompagnées de votre profil de peau, de vos allergies déclarées, de l'information grossesse ou allaitement et d'une liste de produits, quand c'est utile à la réponse) sont transmis à Google (API Gemini), avec votre consentement explicite (art. 6.1.a et 9.2.a). SkinMatch ne conserve ni la photo ni les messages : la conversation est enregistrée uniquement sur votre téléphone, et vous pouvez l'effacer. Seul un compteur d'utilisation quotidien est enregistré sur nos serveurs.</li><li><strong>Mesure d'audience</strong> (Google Analytics : pages vues, événements, type d'appareil), uniquement si vous l'acceptez — consentement.</li><li><strong>Conseils météo</strong> : position arrondie à environ 10 km, envoyée à Open-Meteo, uniquement si vous activez la fonction — consentement.</li><li><strong>Codes-barres proposés</strong> (code, nom et marque du produit, identifiant de compte) — intérêt légitime à enrichir la base produits.</li><li><strong>Rappels de routine</strong>, si vous les activez : un identifiant de notification propre à votre appareil, la langue et les heures de rappel (sans aucune donnée de santé), pour que le serveur envoie le rappel — consentement, retiré à tout moment dans Paramètres › Rappels de routine.</li><li><strong>Préférences</strong> (langue, pays, notifications) : stockées sur votre appareil.</li></ul>
+    <ul style="font-size:13px;line-height:1.7;color:#5A4A42;padding-left:20px"><li><strong>Compte</strong> (prénom, e-mail, mot de passe chiffré par Firebase) — exécution du service (art. 6.1.b RGPD).</li><li><strong>Activité du compte</strong> (date d'inscription, dernier jour d'utilisation, semaines d'utilisation sur les six derniers mois) — intérêt légitime (art. 6.1.f) : mesurer, uniquement sous forme de statistiques globales, si l'application rend service dans la durée.</li><li><strong>Profil peau et routine</strong> (type de peau, tranche d'âge, préoccupations, budget, produits retenus) — exécution du service.</li><li><strong>Données de santé</strong> : grossesse ou allaitement, allergies, carnation (phototype). Elles servent à écarter les produits déconseillés. Elles ne sont enregistrées dans votre compte qu'avec votre <strong>consentement explicite</strong> (art. 9.2.a RGPD) ; sans lui, elles restent sur votre appareil.</li><li><strong>Cycle menstruel</strong> : stocké uniquement sur votre appareil, jamais transmis.</li><li><strong>Photos de peau</strong> (suivi avant/après) : stockées uniquement sur votre appareil.</li><li><strong>Retours de tolérance</strong> (produit bien toléré, sans effet, ou réaction et ses symptômes) : sur votre appareil ; dans votre compte seulement avec votre consentement aux données de santé. Ils servent à ne plus vous recommander un produit qui vous a fait réagir. Si vous cochez la case de partage anonyme, le retour est enregistré sans identifiant ni e-mail (produit, symptômes, type de peau, tranche d'âge, préoccupation principale, mois) afin d'améliorer les recommandations ; n'étant rattaché à aucun compte, il ne peut plus être supprimé ensuite.</li><li><strong>Intelligence artificielle</strong> : la photo de peau, le texte libre et les questions posées au Skin Coach (accompagnées de votre profil de peau, de vos allergies déclarées, de l'information grossesse ou allaitement et d'une liste de produits, quand c'est utile à la réponse) sont transmis à Google (API Gemini), avec votre consentement explicite (art. 6.1.a et 9.2.a). SkinMatch ne conserve ni la photo ni les messages : la conversation est enregistrée uniquement sur votre téléphone, et vous pouvez l'effacer. Seul un compteur d'utilisation quotidien est enregistré sur nos serveurs.</li><li><strong>Mesure d'audience</strong> (Google Analytics : pages vues, événements, type d'appareil), uniquement si vous l'acceptez — consentement.</li><li><strong>Conseils météo</strong> : position arrondie à environ 10 km, envoyée à Open-Meteo, uniquement si vous activez la fonction — consentement.</li><li><strong>Produits proposés</strong> (code-barres, nom, marque et composition du produit, identifiant de compte) — intérêt légitime à enrichir la base produits. Si vous photographiez la composition d'un emballage, la photo est envoyée à Google (API Gemini) pour en lire le texte, puis supprimée : SkinMatch ne la conserve pas. Les propositions non validées sont effacées avec votre compte.</li><li><strong>Rappels de routine</strong>, si vous les activez : un identifiant de notification propre à votre appareil, la langue et les heures de rappel (sans aucune donnée de santé), pour que le serveur envoie le rappel — consentement, retiré à tout moment dans Paramètres › Rappels de routine.</li><li><strong>Préférences</strong> (langue, pays, notifications) : stockées sur votre appareil.</li></ul>
     <h3 style="margin-top:20px;font-family:Georgia,serif;font-size:18px;color:#3D2B1F">3. Destinataires et sous-traitants</h3>
     <p style="font-size:13px;line-height:1.7;color:#5A4A42">Vos données ne sont ni vendues ni louées. Elles sont traitées par :</p>
     <ul style="font-size:13px;line-height:1.7;color:#5A4A42;padding-left:20px"><li>Google Ireland Ltd / Google LLC — Firebase (authentification, base de données Firestore, fonctions serveur), Google Analytics et API Gemini. Région de la base Firestore : <mark class="legal-todo" style="background:#FFF3B0;padding:0 3px">[À compléter : région du projet Firebase, à lire dans la console Firestore]</mark>.</li><li>Netlify, Inc. (États-Unis) — hébergement du site : reçoit l'adresse IP et les informations techniques de chaque visite. Transferts encadrés par les clauses contractuelles types de la Commission européenne.</li><li>Open Beauty Facts — reçoit le code-barres scanné (aucune donnée personnelle).</li><li>Open-Meteo — reçoit la position arrondie si les conseils météo sont activés.</li><li>Fournisseurs techniques (Google Fonts, cdnjs) — reçoivent l'adresse IP lors du chargement des polices et bibliothèques.</li></ul>
@@ -1836,7 +1847,7 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:3px}
     <p style="font-size:13px;line-height:1.7;color:#5A4A42">Certains services de Google peuvent traiter des données aux États-Unis. Ces transferts reposent sur le cadre de protection des données UE–États-Unis (Data Privacy Framework) auquel Google LLC est certifiée, complété par les clauses contractuelles types de la Commission européenne.</p>
     <p style="font-size:13px;line-height:1.7;color:#5A4A42">Les données transmises à l'API Gemini dans le cadre de l'offre payante ne sont pas utilisées par Google pour entraîner ses modèles.</p>
     <h3 style="margin-top:20px;font-family:Georgia,serif;font-size:18px;color:#3D2B1F">5. Durées de conservation</h3>
-    <ul style="font-size:13px;line-height:1.7;color:#5A4A42;padding-left:20px"><li>Compte, profil et routine : jusqu'à la suppression de votre compte. La suppression efface ces données immédiatement, et nos sauvegardes sous 30 jours.</li><li>Données de santé : jusqu'au retrait de votre consentement ou à la suppression du compte.</li><li>Compteur d'utilisation de l'IA : réinitialisé chaque jour, supprimé avec le compte.</li><li>Codes-barres proposés : supprimés avec le compte s'ils n'ont pas été validés ; sinon conservés de façon anonyme dans la base produits.</li><li>Mesure d'audience : 14 mois au plus.</li><li>Données stockées sur l'appareil : jusqu'à ce que vous les effaciez (Paramètres ou suppression du compte).</li></ul>
+    <ul style="font-size:13px;line-height:1.7;color:#5A4A42;padding-left:20px"><li>Compte, profil et routine : jusqu'à la suppression de votre compte. La suppression efface ces données immédiatement, et nos sauvegardes sous 30 jours.</li><li>Données de santé : jusqu'au retrait de votre consentement ou à la suppression du compte.</li><li>Compteur d'utilisation de l'IA : réinitialisé chaque jour, supprimé avec le compte.</li><li>Produits proposés (code-barres, composition) : supprimés avec le compte s'ils n'ont pas été validés ; sinon conservés de façon anonyme dans la base produits.</li><li>Mesure d'audience : 14 mois au plus.</li><li>Données stockées sur l'appareil : jusqu'à ce que vous les effaciez (Paramètres ou suppression du compte).</li></ul>
     <h3 style="margin-top:20px;font-family:Georgia,serif;font-size:18px;color:#3D2B1F">6. Vos droits</h3>
     <p style="font-size:13px;line-height:1.7;color:#5A4A42">Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité, ainsi que du droit de retirer votre consentement à tout moment, sans que cela remette en cause les traitements déjà effectués.</p>
     <ul style="font-size:13px;line-height:1.7;color:#5A4A42;padding-left:20px"><li><strong>Télécharger mes données</strong> (portabilité) et <strong>Supprimer mon compte</strong> : dans les Paramètres. La suppression est aussi possible sans l'application, sur la page <a href="suppression-compte.html" target="_blank" rel="noopener" style="color:#C4726A">Supprimer mon compte</a>.</li><li><strong>Retirer un consentement</strong> (données de santé, IA, météo, mesure d'audience) : Paramètres › Confidentialité.</li><li>Toute autre demande : <a href="mailto:contact@skinmatch.app" style="color:#C4726A">contact@skinmatch.app</a>. Réponse sous un mois.</li></ul>
@@ -4741,11 +4752,11 @@ var SCAN_MAX_PX = 1024;
 // Photo importée : redessinée en JPEG de 1024 px au plus. Sans cela, une photo de téléphone
 // (3 à 5 Mo, souvent au format HEIC) dépasse la limite du serveur et est refusée, et elle
 // emporte ses métadonnées (dont la position GPS). La copie redessinée n'en contient aucune.
-function _imageReduite(file, done) {
+function _imageReduite(file, done, maxPx) {
     var url = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function() {
-        var k = Math.min(1, SCAN_MAX_PX / Math.max(img.naturalWidth, img.naturalHeight));
+        var k = Math.min(1, (maxPx || SCAN_MAX_PX) / Math.max(img.naturalWidth, img.naturalHeight));
         var c = document.createElement("canvas");
         c.width = Math.max(1, Math.round(img.naturalWidth * k));
         c.height = Math.max(1, Math.round(img.naturalHeight * k));
@@ -7662,6 +7673,108 @@ async function chercherCatalogue(code) {
 }
 
 // Produit reconnu dont la composition n'est pas encore renseignée.
+// ══════════ COMPOSITION PROPOSÉE PAR LE CLIENT (photo de l'emballage ou saisie) ══════════
+// Produit inconnu ou sans composition : le client photographie la liste des ingrédients, l'IA la
+// recopie, le client la relit, l'analyse s'affiche tout de suite et la proposition part en
+// validation (collection inci_contributions). Rien n'entre dans la base produits sans validation.
+var _compoCtx = null;
+var COMPO_MAX_PX = 1600;            // une liste d'ingrédients est écrite petit : plus de pixels que pour un visage
+function _compoPossible() { return document.title.indexOf("Pharmacie") === -1; }
+function blocCompositionHtml(code, nom, marque) {
+  if (!_compoPossible()) return "";
+  _compoCtx = { code: String(code), nom: String(nom || ""), marque: String(marque || "") };
+  var en = LANG === "en";
+  return '<div class="compo-bloc" id="compo-bloc">' +
+    '<div class="compo-titre"><i class=ic-camera></i> ' + (en ? "Help us complete this product" : "Aide-nous à compléter ce produit") + '</div>' +
+    '<p class="compo-txt">' + (en ? "Take a photo of the ingredient list on the pack (it often starts with « Ingredients »). We read it and check it against your profile right away."
+      : "Prends en photo la liste des ingrédients sur l'emballage (elle commence souvent par « Ingredients »). On la lit et on la compare à ton profil tout de suite.") + '</p>' +
+    '<label class="compo-btn"><input type="file" accept="image/*" capture="environment" onchange="compoPhoto(this)" style="display:none"><i class=ic-camera></i> ' +
+      (en ? "Photograph the ingredients" : "Photographier la composition") + '</label>' +
+    '<button type="button" class="compo-lien" onclick="compoSaisie()">' + (en ? "or type them in" : "ou la saisir à la main") + '</button>' +
+    '<p class="compo-note">' + (en ? "Only photograph the pack. The photo is read by Google Gemini, then deleted: it is never stored."
+      : "Photographie seulement l'emballage. La photo est lue par Google Gemini puis supprimée : elle n'est jamais conservée.") + '</p>' +
+  '</div>';
+}
+function _compoZone(html) { var b = document.getElementById("compo-bloc"); if (b) b.innerHTML = html; return b; }
+function _compoRetour(msg) {
+  var en = LANG === "en";
+  _compoZone('<div class="compo-titre"><i class=ic-camera></i> ' + (en ? "Help us complete this product" : "Aide-nous à compléter ce produit") + '</div>' +
+    '<p class="compo-erreur">' + _escHtml(msg) + '</p>' +
+    '<label class="compo-btn"><input type="file" accept="image/*" capture="environment" onchange="compoPhoto(this)" style="display:none"><i class=ic-camera></i> ' +
+      (en ? "Take another photo" : "Reprendre la photo") + '</label>' +
+    '<button type="button" class="compo-lien" onclick="compoSaisie()">' + (en ? "or type them in" : "ou la saisir à la main") + '</button>');
+}
+function compoPhoto(input) {
+  var file = input && input.files && input.files[0];
+  if (!file || !_compoCtx) return;
+  var en = LANG === "en";
+  if (!window._currentUser) { _showLoginRequired("scan-product"); return; }
+  _imageReduite(file, async function (dataUrl) {
+    if (!dataUrl) { _compoRetour(en ? "This image can't be read. Try a JPEG or PNG photo." : "Cette image n'est pas lisible. Essaie avec une photo JPEG ou PNG."); return; }
+    _compoZone('<div class="compo-attente"><div class="compo-spin"></div>' + (en ? "Reading the ingredient list…" : "Lecture de la composition…") + '</div>');
+    var res = await _aiCall("inci", { image: dataUrl.split(",")[1], lang: en ? "en" : "fr" });
+    if (!res || res.error) {
+      _compoRetour(res && res.error === "quota" ? (en ? "You've reached today's limit of 10 readings. Type the list in, or try again tomorrow." : "Tu as atteint la limite de 10 lectures pour aujourd'hui. Saisis la liste à la main, ou réessaie demain.")
+        : (en ? "Reading failed. Check your connection and try again." : "La lecture n'a pas abouti. Vérifie ta connexion et réessaie."));
+      return;
+    }
+    if (!res.lisible || !res.inci) {
+      _compoRetour(en ? "We couldn't read the list. Take the photo closer, flat and well lit, with the whole list in the frame."
+        : "On n'a pas réussi à lire la liste. Reprends la photo de plus près, bien à plat et éclairée, avec toute la liste dans le cadre.");
+      return;
+    }
+    compoRelire(res.inci, res.nom, res.marque, "photo", res.complete === true);
+  }, COMPO_MAX_PX);
+}
+function compoSaisie() { compoRelire("", "", "", "saisie", false); }
+function compoRelire(inci, nom, marque, via, complete) {
+  if (!_compoCtx) return;
+  var en = LANG === "en";
+  var champ = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; };
+  _compoCtx.via = via; _compoCtx.complete = !!complete;
+  var n = champ("contrib-name") || _compoCtx.nom || nom || "", m = champ("contrib-brand") || _compoCtx.marque || marque || "";
+  _compoZone('<div class="compo-titre"><i class=ic-check></i> ' + (via === "photo" ? (en ? "Check what we read" : "Vérifie ce qu'on a lu") : (en ? "Type the ingredient list" : "Saisis la liste des ingrédients")) + '</div>' +
+    (via === "photo" ? '<p class="compo-txt">' + (en ? "Compare with the pack and correct if needed." : "Compare avec l'emballage et corrige si besoin.") + '</p>' : '') +
+    (via === "photo" && !complete ? '<p class="compo-erreur">' + (en ? "The list may be cut off: check the end." : "La liste semble coupée : vérifie la fin.") + '</p>' : '') +
+    '<input id="compo-nom" class="compo-champ" maxlength="120" placeholder="' + (en ? "Product name" : "Nom du produit") + '" value="' + _escHtml(n) + '">' +
+    '<input id="compo-marque" class="compo-champ" maxlength="80" placeholder="' + (en ? "Brand" : "Marque") + '" value="' + _escHtml(m) + '">' +
+    '<textarea id="compo-inci" class="compo-champ" rows="6" maxlength="4000" placeholder="' + (en ? "AQUA, GLYCERIN, …" : "AQUA, GLYCERIN, …") + '">' + _escHtml(inci) + '</textarea>' +
+    '<button type="button" class="compo-btn" onclick="compoEnvoyer()">' + (en ? "Check and send" : "Analyser et envoyer") + '</button>');
+}
+async function compoEnvoyer() {
+  if (!_compoCtx) return;
+  var en = LANG === "en";
+  var v = function (id, max) { var e = document.getElementById(id); return e ? e.value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : ""; };
+  var inci = v("compo-inci", 4000), nom = v("compo-nom", 120), marque = v("compo-marque", 80);
+  if (inci.length < 10 || inci.split(",").length < 3) {
+    var t = document.getElementById("compo-inci"); if (t) { t.style.borderColor = "#C62828"; t.focus(); }
+    showToast(en ? "Enter the full list, ingredients separated by commas." : "Saisis toute la liste, ingrédients séparés par des virgules.", { type: "error" });
+    return;
+  }
+  var code = _compoCtx.code, deja = false;
+  if (window._firebaseReady && window._currentUser) {
+    try {
+      await window._setDoc(window._doc(window._db, "inci_contributions", code + "_" + window._currentUser.uid), {
+        ean: code, nom: nom, marque: marque, inci: inci, via: _compoCtx.via === "photo" ? "photo" : "saisie",
+        complete: !!_compoCtx.complete, addedBy: window._currentUser.uid, addedAt: new Date().toISOString(), validated: false });
+    } catch (e) { deja = true; }     // une proposition par personne et par produit : la première est gardée
+  }
+  try {
+    var mes = JSON.parse(localStorage.getItem("skinmatch_mes_compositions") || "{}");
+    mes[code] = { nom: nom, marque: marque, inci: inci, date: new Date().toISOString().slice(0, 10) };
+    localStorage.setItem("skinmatch_mes_compositions", JSON.stringify(mes));
+  } catch (e) {}
+  if (window._logEvent) window._logEvent("composition_proposee", { via: _compoCtx.via });
+  showBarcodeExternalResult(code, nom, marque, inci, "client");
+  showToast(deja ? (en ? "You had already sent this product: thanks!" : "Tu avais déjà envoyé ce produit : merci !")
+    : (en ? "Thanks! Your proposal will be checked before joining the database." : "Merci ! Ta proposition sera vérifiée avant d'entrer dans la base."), { type: "success" });
+}
+// Composition que la personne a déjà proposée pour ce code-barres (sur ce téléphone)
+function maCompositionProposee(code) {
+  try { var x = JSON.parse(localStorage.getItem("skinmatch_mes_compositions") || "{}")[code]; return x && x.inci ? x : null; }
+  catch (e) { return null; }
+}
+
 function afficherProduitCatalogue(code, it) {
   var el = document.getElementById("scan-product-result");
   if (!el) return;
@@ -7680,6 +7793,7 @@ function afficherProduitCatalogue(code, it) {
         (isEN ? "We know this product, but not its ingredient list yet, so we can't check it against your profile. Look at the ingredients on the pack, or add them below."
               : "Nous connaissons ce produit, mais pas encore sa liste d'ingrédients : impossible de le comparer à ton profil. Regarde la composition sur l'emballage, ou aide-nous à la compléter.") +
       '</div>' +
+      blocCompositionHtml(code, it.n, it.m) +
       '<button onclick="resetBarcodeScanner()" style="width:100%;margin-top:12px;padding:12px;border-radius:50px;border:1.5px solid var(--acc);background:transparent;color:var(--acc2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">' +
         (isEN ? "Scan another product" : "Scanner un autre produit") + '</button>' +
     '</div>';
@@ -7731,7 +7845,12 @@ async function onBarcodeDetected(code) {
     return;
   }
 
-  // 5. Reconnu sans composition, sinon introuvable
+  // 5. Composition que la personne a elle-même proposée, sinon reconnu sans composition, sinon introuvable
+  var mienne = maCompositionProposee(code);
+  if (mienne) {
+    _incrementScan("product"); showBarcodeExternalResult(code, mienne.nom || (itCat && itCat.n) || "", mienne.marque || (itCat && itCat.m) || "", mienne.inci, "client");
+    return;
+  }
   if (itCat) {
     _incrementScan("product");
     if (typeof go === "function") go("scan-product");
@@ -7964,6 +8083,7 @@ function showBarcodeNotFound(code) {
           (isEN ? "Submit this product " : "Soumettre ce produit ") +
         "</button>" +
       "</div>" +
+      blocCompositionHtml(code, "", "") +
       "<button onclick=\"resetBarcodeScanner()\" style=\"width:100%;padding:12px;border-radius:50px;border:1.5px solid var(--acc);background:transparent;color:var(--acc2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit\">" +
         (isEN ? "Scan again" : "Rescanner") +
       "</button>" +
@@ -7976,7 +8096,7 @@ function _submitPendingContrib() {
   if (_pendingContrib) submitBarcodeContrib(_pendingContrib.code, _pendingContrib.name, _pendingContrib.brand);
 }
 
-function showBarcodeExternalResult(code, name, brand, inci) {
+function showBarcodeExternalResult(code, name, brand, inci, origine) {
   var resultDiv = document.getElementById("scan-product-result");
   if (!resultDiv) return;
   name = String(name || ""); brand = String(brand || "");
@@ -8031,6 +8151,8 @@ function showBarcodeExternalResult(code, name, brand, inci) {
     }
   }
 
+  var client = origine === "client";
+  if (!(inci && inci.length > 10) && !client) inciBloc = blocCompositionHtml(code, name, brand);
   resultDiv.style.display = "block";
   resultDiv.innerHTML =
     "<div style=\"background:#fff;border:1px solid var(--bdr);border-radius:16px;padding:20px\">" +
@@ -8043,14 +8165,16 @@ function showBarcodeExternalResult(code, name, brand, inci) {
       "</div>" +
       inciBloc +
       "<div style=\"background:#FDF0E6;border-radius:12px;padding:12px;margin-bottom:14px\">" +
-        "<div style=\"font-size:12px;color:#C4726A;font-weight:600\">" + 
-          (isEN ? "ℹ️ This product was found in the Open Beauty Facts database, but is not yet in our personalized routine system." : 
-                  "ℹ️ Ce produit a été trouvé dans la base Open Beauty Facts, mais il n'est pas encore dans notre système de routine personnalisée.") + 
+        "<div style=\"font-size:12px;color:#C4726A;font-weight:600;line-height:1.5\"><i class=ic-info></i> " +
+          (client ? (isEN ? "Ingredient list read on your pack: it hasn't been checked by SkinMatch yet. Compare with the pack if in doubt."
+                          : "Composition lue sur ton emballage : elle n'est pas encore vérifiée par SkinMatch. En cas de doute, compare avec l'emballage.")
+                  : (isEN ? "This product was found in the Open Beauty Facts database, but is not yet in our personalized routine system."
+                          : "Ce produit a été trouvé dans la base Open Beauty Facts, mais il n'est pas encore dans notre système de routine personnalisée.")) +
         "</div>" +
       "</div>" +
-      "<button onclick=\"_submitPendingContrib()\" style=\"width:100%;padding:13px;border-radius:50px;border:none;background:#C4726A;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px\">" +
+      (client ? "" : "<button onclick=\"_submitPendingContrib()\" style=\"width:100%;padding:13px;border-radius:50px;border:none;background:#C4726A;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px\">" +
         (isEN ? "Add to SkinMatch database " : "Ajouter à la base SkinMatch ") +
-      "</button>" +
+      "</button>") +
       "<button onclick=\"resetBarcodeScanner()\" style=\"width:100%;padding:12px;border-radius:50px;border:1.5px solid var(--acc);background:transparent;color:var(--acc2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit\">" +
         (isEN ? "Scan again" : "Rescanner") +
       "</button>" +

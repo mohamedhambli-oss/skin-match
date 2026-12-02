@@ -115,3 +115,24 @@ test("push : abonnement aux rappels, titulaire seul, champs fermés", async () =
   await assertFails(getDocs(collection(alice(), "push")));
   await assertSucceeds(deleteDoc(doc(alice(), "push/alice")));
 });
+
+test("inci_contributions : une proposition par personne et par produit, jamais modifiée", async () => {
+  const ok = { ean: "3600000000009", nom: "Crème", marque: "Y", inci: "AQUA, GLYCERIN, PARFUM", via: "photo", complete: true,
+    addedBy: "alice", addedAt: NOW, validated: false };
+  const id = "inci_contributions/3600000000009_alice";
+  await assertFails(setDoc(doc(guest(), id), ok));
+  await assertFails(setDoc(doc(alice(), "inci_contributions/3600000000009_bob"), ok));          // id d'un autre
+  await assertFails(setDoc(doc(alice(), "inci_contributions/3600000000001_alice"), ok));        // id ≠ code
+  await assertFails(setDoc(doc(alice(), id), { ...ok, validated: true }));
+  await assertFails(setDoc(doc(alice(), id), { ...ok, via: "ia" }));
+  await assertFails(setDoc(doc(alice(), id), { ...ok, inci: "AQ" }));
+  await assertFails(setDoc(doc(alice(), id), { ...ok, inci: "A".repeat(4001) }));
+  await assertFails(setDoc(doc(alice(), id), { ...ok, photo: "base64" }));
+  await assertSucceeds(setDoc(doc(alice(), id), ok));
+  await assertSucceeds(getDoc(doc(alice(), id)));
+  await assertFails(getDoc(doc(bob(), id)));
+  await assertFails(getDocs(collection(alice(), "inci_contributions")));
+  await assertFails(updateDoc(doc(alice(), id), { inci: "AQUA, GLYCERIN, ALCOHOL" }));
+  await assertFails(deleteDoc(doc(bob(), id)));
+  await assertSucceeds(deleteDoc(doc(alice(), id)));
+});
