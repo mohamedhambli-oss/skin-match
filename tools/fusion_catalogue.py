@@ -164,6 +164,16 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             if i not in garde:
                 del propose[i]
 
+    # Codes-barres trouvés à la main sur le web (Vidal, pharmacies en ligne) : priorité sur le rapprochement par nom
+    web = os.path.join(ROOT, 'data', 'codes_barres_massyl_web.tsv')
+    if os.path.exists(web):
+        for ligne in open(web, encoding='utf-8').read().splitlines()[1:]:
+            i, code, fiab, sources = (ligne.split('\t') + ['', '', '', ''])[:4]
+            if code:
+                propose[i] = (code, f'Web ({fiab}) : {sources}', fiab)
+            else:
+                propose.pop(i, None)
+
     # ── 3. App ──
     wb = load_workbook(os.path.join(ROOT, 'data', 'produits.xlsx'), read_only=True)
     pr = list(wb['Produits'].iter_rows(values_only=True)); phd = pr[0]
@@ -189,7 +199,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
                   'Alerte': ('Code-barres ' + s(m['EAN/GTIN']) + f' porté par {compte[norm(m["EAN/GTIN"])]} fiches : '
                              'erreur de collecte probable, à corriger') if norm(m['EAN/GTIN']) in partages else ''})
         if pro:
-            d['Libellé parapharmacie'] = pro[1] + ' (proposé)'
+            d['Libellé parapharmacie'] = pro[1] if pro[1].startswith('Web (') else pro[1] + ' (proposé)'
         lignes.append(d)
         vus.update(surs)
 
