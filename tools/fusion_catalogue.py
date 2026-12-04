@@ -20,11 +20,12 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.cell import WriteOnlyCell
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from preparer_validation import mots, score, norm, s  # mêmes règles de rapprochement
+from preparer_validation import mots, score, norm, s, cle_marque  # mêmes règles de rapprochement
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SORTIE = os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx')
 EXTRA = ['Origine', 'Libellé parapharmacie', 'SPF', 'Code-barres proposé (à confirmer)', 'Ressemblance',
+         'Composition proposée (même produit, autre format)', 'Composition proposée depuis',
          'Alerte']
 CAT = {  # type de soin de la liste parapharmacie → catégorie du catalogue Massyl
     'Crème / baume / fluide': 'Crèmes hydratantes', 'Sérum / concentré': 'Sérums',
@@ -46,7 +47,8 @@ ABREV = {'jr': 'jour', 'j': 'jour', 'nt': 'nuit', 'n': 'nuit', 'yx': 'yeux', 'co
          'main': 'mains', 'pied': 'pieds', 'lev': 'levres', 'levre': 'levres', 'douche': 'corps', 'masq': 'masque',
          'rec': 'recharge', 'rech': 'recharge', 'eco': 'recharge', 'hf': 'hyaluron',
          'epigenetiq': 'longevity', 'epigenetique': 'longevity', 'pn': 'normale', 'ps': 'seche',
-         'enf': 'enfant', 'kids': 'enfant', 'after': 'apres', 'cof': 'coffret', 'kit': 'coffret'}
+         'enf': 'enfant', 'kids': 'enfant', 'pnm': 'normale', 'leg': 'legere', 'light': 'legere',
+         'rich': 'riche', 'ric': 'riche', 'after': 'apres', 'cof': 'coffret', 'kit': 'coffret'}
 # Mots qui distinguent deux produits : présents des deux côtés mais différents → pas le même produit.
 CONTRAIRES = [{'jour', 'nuit', 'yeux'},
               {'creme', 'serum', 'huile', 'baume', 'spray', 'brume', 'fluide', 'gel', 'lait', 'mousse', 'masque',
@@ -56,13 +58,15 @@ CONTRAIRES = [{'jour', 'nuit', 'yeux'},
               {'pigment', 'oil', 'sensitive', 'photoaging', 'hydro', 'leb', 'rougeurs'},
               {'normale', 'seche'}]
 # Présents d'un seul côté → autre produit (teinté ou non, recharge ou non, gamme absente du libellé).
-OBLIGATOIRES = [{'teinte'}, {'recharge'}, {'enfant'}, {'apres'}, {'coffret'},
+OBLIGATOIRES = [{'teinte'}, {'recharge'}, {'enfant'}, {'apres'}, {'coffret'}, {'legere'}, {'riche'}, {'foundation', 'fdt', 'teint'},
                 {'atopicontrol', 'aquaphor', 'urearepair', 'ph5', 'dermopure', 'hyaluron', 'dermatoclean'}]
 
 
 def _termes(nom):
     t = re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFD', s(nom).lower()).encode('ascii', 'ignore').decode())
     out = {ABREV.get(w, w) for w in t.split()}
+    if re.search(r'\d\+?\s*\+\s*[a-z]{3,}', s(nom).lower()):   # « SPF50+HUILE LAVANTE » : 2e produit offert
+        out.add('coffret')
     if re.search(r'\d\s*(ml|m|g)\s*\+\s*[a-z]', s(nom).lower()):   # « 50ML+EAU MICE » : coffret avec un 2e produit
         out.add('coffret')
     return out
@@ -222,6 +226,15 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         if e:
             vus.add(e)
 
+    # Compositions de l'export Open Beauty Facts pour des produits de la liste parapharmacie
+    obf_dump = {}
+    f_obf = os.path.join(ROOT, 'data', 'compositions_obf.tsv')
+    if os.path.exists(f_obf):
+        for ligne in open(f_obf, encoding='utf-8').read().splitlines()[1:]:
+            code, comp = (ligne.split('\t') + ['', ''])[:2]
+            if norm(code) and comp:
+                obf_dump[norm(code)] = comp
+
     # Parapharmacie (le gros du volume) : code-barres sûr, pas encore de composition
     app_c = {norm(c['code_barres']): c for c in APP_C if norm(c['code_barres'])}
     for e, p in PH.items():
@@ -229,6 +242,8 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             continue
         c = app_c.get(e, {})
         inci = s(c.get('composition_inci'))
+        if not inci and e in obf_dump:
+            inci = obf_dump[e]
         d = vide()
         d.update({'ID produit': 'PHA-' + p['code'], 'Marque': ph_vers_marque.get(p['marque'], p['marque']),
                   'Nom officiel': p['nom'], 'Catégorie': ('Soins du corps' if p['cat'].startswith('Corps') else 'Soins solaires' if p['cat'] == 'Solaire'
@@ -242,6 +257,33 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
                   'Alerte': ('Doublon possible de ' + doublon[e]) if e in doublon else ''})
         lignes.append(d)
         vus.add(e)
+
+    # Produits parapharmacie sans composition : celle d'une fiche Massyl / app du MÊME produit dans un autre format
+    # (même marque, noms compatibles, ressemblance ≥ 0,75, meilleure proposition unique). Proposée, jamais recopiée
+    # dans la colonne officielle : à valider avant usage pour les allergies.
+    COL = 'Liste INCI complète (ordre officiel)'
+    sources = collections.defaultdict(list)
+    for l in lignes:
+        if l['Origine'] in ('Massyl', 'App (produit recommandé)') and len(re.split(r'[,;](?!\d)', s(l[COL]))) >= 5:
+            sources[cle_marque(l['Marque'])].append((mots(l['Nom officiel'], l['Marque']), l))
+    n_comp = 0
+    for d in lignes:
+        if d['Origine'] != 'Liste parapharmacie' or s(d[COL]):
+            continue
+        cands = sources.get(cle_marque(d['Marque'])) or sources.get(cle_marque(d['Libellé parapharmacie'].split(' ')[0]))
+        if not cands:
+            continue
+        pm = mots(d['Libellé parapharmacie'], d['Marque'])
+        sc = sorted(((score(pm, m), l) for m, l in cands if compatible(l['Nom officiel'], d['Libellé parapharmacie'])),
+                    key=lambda x: -x[0])
+        if not sc or sc[0][0] < 0.75:
+            continue
+        if len(sc) > 1 and sc[1][0] == sc[0][0] and s(sc[1][1][COL]).lower() != s(sc[0][1][COL]).lower():
+            continue                                    # deux fiches aussi proches, compositions différentes
+        src = sc[0][1]
+        d['Composition proposée (même produit, autre format)'] = s(src[COL])
+        d['Composition proposée depuis'] = f"{src['ID produit']} « {src['Nom officiel']} » (ressemblance {sc[0][0]})"
+        n_comp += 1
 
     # Reste du catalogue du scan (Open Beauty Facts)
     for e, c in app_c.items():
@@ -276,6 +318,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         ['Avec code-barres', avec_ean],
         ['Avec une composition', avec_inci],
         ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
+        ['Produits parapharmacie avec une composition proposée (même produit, autre format, à valider)', n_comp],
         ['Fiches Massyl dont le code-barres est partagé avec d\'autres fiches (erreur de collecte)',
          sum(1 for m in MA if norm(m['EAN/GTIN']) in partages)],
         [],
@@ -302,6 +345,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
     for k, v in origine.most_common():
         print(f'   {k} : {v}')
     print(f'   codes-barres proposés aux fiches Massyl : {len(propose)}')
+    print(f'   compositions proposées (même produit, autre format) : {n_comp}')
     print(f'   fiches Massyl à code-barres partagé : {sum(1 for m in MA if norm(m["EAN/GTIN"]) in partages)} '
           f'({len(partages)} codes)')
     return 0
