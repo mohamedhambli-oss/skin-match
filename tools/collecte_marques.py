@@ -117,6 +117,7 @@ def propre(inci):
     k = inci.find(tete, 40) if len(tete) == 40 else -1
     if k > 0:
         inci = inci[:k].rstrip(' ,.;-')                                   # liste répétée deux fois sur la page
+    inci = re.split(r'(?i)[\s.,]*\*+\s*(?=ingr|issu|transform|from|certifi|organic|natur|bio|d.origine|agricult)', inci)[0]  # note « * bio »
     inci = re.sub(r'\s*[\[(][A-Z]{0,2}\d[\w/ .-]*[\])]\.?\s*$', '', inci).strip()   # code de formule final
     return re.sub(r'\.\s+(?=[A-Z0-9])|\s[-–•]\s', ', ', inci).rstrip(' .')   # séparateurs « . » / « - » → « , »
 
