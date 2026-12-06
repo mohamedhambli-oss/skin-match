@@ -20,7 +20,7 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.cell import WriteOnlyCell
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from preparer_validation import mots, score, norm, s, cle_marque  # mêmes règles de rapprochement
+from preparer_validation import mots, score, proche, norm, s, cle_marque  # mêmes règles de rapprochement
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SORTIE = os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx')
@@ -234,6 +234,14 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             code, comp = (ligne.split('\t') + ['', ''])[:2]
             if norm(code) and comp:
                 obf_dump[norm(code)] = comp
+    # Compositions relevées sur les sites officiels des marques (même code-barres, page produit de la marque)
+    marques_dump = {}
+    f_marques = os.path.join(ROOT, 'data', 'compositions_marques.tsv')
+    if os.path.exists(f_marques):
+        for ligne in open(f_marques, encoding='utf-8').read().splitlines()[1:]:
+            code, comp, _nom, url = (ligne.split('\t') + ['', '', '', ''])[:4]
+            if norm(code) and comp:
+                marques_dump[norm(code)] = (comp, url)
 
     # Parapharmacie (le gros du volume) : code-barres sûr, pas encore de composition
     app_c = {norm(c['code_barres']): c for c in APP_C if norm(c['code_barres'])}
@@ -242,17 +250,22 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             continue
         c = app_c.get(e, {})
         inci = s(c.get('composition_inci'))
-        if not inci and e in obf_dump:
-            inci = obf_dump[e]
+        source = 'Open Beauty Facts (non vérifiée)' if inci else ''
+        statut = 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER'
+        if not inci and e in marques_dump:
+            inci, url = marques_dump[e]
+            source, statut = 'Site officiel de la marque : ' + url, 'COMPOSITION SITE OFFICIEL'
+        elif not inci and e in obf_dump:
+            inci, source, statut = obf_dump[e], 'Open Beauty Facts (non vérifiée)', 'COMPOSITION NON VÉRIFIÉE'
         d = vide()
         d.update({'ID produit': 'PHA-' + p['code'], 'Marque': ph_vers_marque.get(p['marque'], p['marque']),
                   'Nom officiel': p['nom'], 'Catégorie': ('Soins du corps' if p['cat'].startswith('Corps') else 'Soins solaires' if p['cat'] == 'Solaire'
                                else CAT.get(p['type'], 'Autres catégories')),
                   'Sous-catégorie': p['type'], 'Pays de commercialisation': 'France',
                   'Liste INCI complète (ordre officiel)': inci,
-                  'Source INCI': 'Open Beauty Facts (non vérifiée)' if inci else '',
+                  'Source INCI': source,
                   'EAN/GTIN': p['code'], 'Disponibilité France': 'Oui (liste parapharmacie 17/08/2026)',
-                  'Statut qualité': 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER',
+                  'Statut qualité': statut,
                   'Origine': 'Liste parapharmacie', 'Libellé parapharmacie': p['nom'], 'SPF': p['spf'],
                   'Alerte': ('Doublon possible de ' + doublon[e]) if e in doublon else ''})
         lignes.append(d)
@@ -266,6 +279,14 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
     for l in lignes:
         if l['Origine'] in ('Massyl', 'App (produit recommandé)') and len(re.split(r'[,;](?!\d)', s(l[COL]))) >= 5:
             sources[cle_marque(l['Marque'])].append((mots(l['Nom officiel'], l['Marque']), l))
+    # Pages produit des sites de marques qui n'affichent pas de code-barres (Bioderma, Uriage…) : rapprochées par le nom
+    f_sans = os.path.join(ROOT, 'data', 'compositions_marques_sans_code.tsv')
+    if os.path.exists(f_sans):
+        for ligne in open(f_sans, encoding='utf-8').read().splitlines()[1:]:
+            marque, nom, comp, url = (ligne.split('\t') + ['', '', '', ''])[:4]
+            if marque and nom and len(re.split(r'[,;](?!\d)', comp)) >= 5:
+                l = {'Marque': marque, 'Nom officiel': nom, COL: comp, 'ID produit': 'Site de la marque ' + url, '_site': True}
+                sources[cle_marque(marque)].append((mots(nom, marque), l))
     n_comp = 0
     for d in lignes:
         if d['Origine'] != 'Liste parapharmacie' or s(d[COL]):
@@ -274,9 +295,11 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         if not cands:
             continue
         pm = mots(d['Libellé parapharmacie'], d['Marque'])
-        sc = sorted(((score(pm, m), l) for m, l in cands if compatible(l['Nom officiel'], d['Libellé parapharmacie'])),
+        # Page de marque sans code-barres : tous les mots de son nom doivent se retrouver dans le libellé
+        sc = sorted(((score(pm, m), l) for m, l in cands if compatible(l['Nom officiel'], d['Libellé parapharmacie'])
+                     and (not l.get('_site') or all(any(proche(x, y) for y in pm) for x in m))),
                     key=lambda x: -x[0])
-        if not sc or sc[0][0] < 0.75:
+        if not sc or sc[0][0] < (0.8 if sc[0][1].get('_site') else 0.75):
             continue
         if len(sc) > 1 and sc[1][0] == sc[0][0] and s(sc[1][1][COL]).lower() != s(sc[0][1][COL]).lower():
             continue                                    # deux fiches aussi proches, compositions différentes
@@ -317,6 +340,8 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         ['Produits au total', len(lignes)],
         ['Avec code-barres', avec_ean],
         ['Avec une composition', avec_inci],
+        ['   dont relevées sur le site officiel de la marque (même code-barres)',
+         sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION SITE OFFICIEL')],
         ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
         ['Produits parapharmacie avec une composition proposée (même produit, autre format, à valider)', n_comp],
         ['Fiches Massyl dont le code-barres est partagé avec d\'autres fiches (erreur de collecte)',
