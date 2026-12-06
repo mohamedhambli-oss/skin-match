@@ -254,7 +254,10 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         statut = 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER'
         if not inci and e in marques_dump:
             inci, url = marques_dump[e]
-            source, statut = 'Site officiel de la marque : ' + url, 'COMPOSITION SITE OFFICIEL'
+            if re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter', url):
+                source, statut = 'Parapharmacie en ligne (même code-barres) : ' + url, 'COMPOSITION PARAPHARMACIE EN LIGNE'
+            else:
+                source, statut = 'Site officiel de la marque : ' + url, 'COMPOSITION SITE OFFICIEL'
         elif not inci and e in obf_dump:
             inci, source, statut = obf_dump[e], 'Open Beauty Facts (non vérifiée)', 'COMPOSITION NON VÉRIFIÉE'
         d = vide()
@@ -342,6 +345,8 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         ['Avec une composition', avec_inci],
         ['   dont relevées sur le site officiel de la marque (même code-barres)',
          sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION SITE OFFICIEL')],
+        ['   dont relevées sur une parapharmacie en ligne (même code-barres)',
+         sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION PARAPHARMACIE EN LIGNE')],
         ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
         ['Produits parapharmacie avec une composition proposée (même produit, autre format, à valider)', n_comp],
         ['Fiches Massyl dont le code-barres est partagé avec d\'autres fiches (erreur de collecte)',

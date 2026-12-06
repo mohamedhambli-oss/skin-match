@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Relève les compositions (INCI) sur les sites officiels des marques.
 
-  python3 tools/collecte_marques.py pages   <dossier> <site> <sitemap> <motif d'adresse produit>
-  python3 tools/collecte_marques.py export  <dossier>
+  python3 tools/collecte_marques.py pages   <dossier> <site> <sitemap ou fichier d'adresses> <motif d'adresse produit>
+  python3 tools/collecte_marques.py export  <dossier> [<dossier>…]   (sites des marques en premier)
 
 « pages » lit le plan du site (sitemap), puis chaque page produit, une toutes les 1,5 s, et note dans
 <dossier>/out_<site>.jsonl : nom, code(s)-barres, composition. Reprend là où il s'était arrêté.
@@ -32,6 +32,8 @@ def lire(u):
 
 
 def adresses(sitemap, profondeur=0):
+    if os.path.exists(sitemap):                 # liste d'adresses déjà triée, une par ligne
+        return open(sitemap).read().split()
     t = lire(sitemap)
     L = re.findall(r'<loc>\s*([^<\s]+)', t)
     if '<sitemapindex' in t and profondeur < 2:
@@ -52,8 +54,10 @@ def inci_de(t):
         seg = t[m.start():m.start() + 6000]
         seg = re.split(r'(?i)\n\s*\n|\b(?:conseils? d.utilisation|mode d.emploi|how to use|pr[ée]cautions?|r[ée]f[ée]rence)\b', seg)[0]
         seg = re.sub(r'\s+', ' ', seg).strip()
-        parts = [p for p in re.split(r'[,.;•](?!\d)|\s[-–]\s', seg) if p.strip()]
-        if len(parts) >= 5 and sum(1 for p in parts[:8] if p.strip()[:1].isupper()) >= 5 and len(seg) > len(best):
+        parts = [p.strip() for p in re.split(r'[,.;•](?!\d)|\s[-–]\s', seg) if p.strip()]
+        courts = sum(1 for p in parts[:10] if len(p) <= 60)          # des noms d'ingrédients, pas des phrases
+        phrases = sum(1 for p in parts if re.search(r"(?i)\b(le|la|les|une|des|du|est|et|pour|vous|votre|son|sa|qui|dans|avec)\b", p))
+        if len(parts) >= 5 and courts >= min(len(parts), 10) - 1 and phrases <= 1 and len(seg) > len(best):
             best = seg
     return best[:5000]
 
@@ -94,10 +98,15 @@ def pages(dossier, site, sitemap, motif):
         for u in urls:
             if u in faits:
                 continue
-            try:
-                d = page(u)
-            except Exception as e:
-                d = {'url': u, 'err': str(e)[:200]}
+            for essai in range(3):
+                try:
+                    d = page(u)
+                    break
+                except Exception as e:
+                    d = {'url': u, 'err': str(e)[:200]}
+                    if '429' not in str(e) and '503' not in str(e):
+                        break
+                    time.sleep(60 * (essai + 1))         # le site demande de ralentir
             f.write(json.dumps(d, ensure_ascii=False) + '\n')
             f.flush()
             time.sleep(1.5)
@@ -112,7 +121,7 @@ def propre(inci):
     return re.sub(r'\.\s+(?=[A-Z0-9])|\s[-–•]\s', ', ', inci).rstrip(' .')   # séparateurs « . » / « - » → « , »
 
 
-def export(dossier):
+def export(*dossiers):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import openpyxl
     from fusion_catalogue import compatible
@@ -126,7 +135,7 @@ def export(dossier):
         if r[iO] == 'Liste parapharmacie':
             e = str(r[iE] or '').zfill(13)
             lib[e] = r[iL] or ''
-            if not r[iI] or r[iS] == 'COMPOSITION SITE OFFICIEL':
+            if not r[iI] or r[iS] in ('COMPOSITION SITE OFFICIEL', 'COMPOSITION PARAPHARMACIE EN LIGNE'):
                 manque.add(e)
 
     def spf(n):
@@ -136,7 +145,8 @@ def export(dossier):
         return re.sub(r'[^a-z]', '', i.lower())[:300]
 
     cand, sans, rejets = collections.defaultdict(list), [], []
-    for f in sorted(glob.glob(os.path.join(dossier, 'out_*.jsonl'))):
+    # sites des marques d'abord : prioritaires sur les parapharmacies en ligne
+    for f in [f for d in dossiers for f in sorted(glob.glob(os.path.join(d, 'out_*.jsonl')))]:
         site = os.path.basename(f)[4:-6]
         for l in open(f):
             d = json.loads(l)
@@ -160,6 +170,8 @@ def export(dossier):
             v = [x for x in v if compatible(x[1], lib[e])]
         if v and len({cle(x[0]) for x in v}) == 1:
             out[e] = v[0]
+        elif v and not re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter', v[0][2]):
+            out[e] = v[0]                                          # le site de la marque fait foi
         else:
             rejets.append((e, lib[e], ' / '.join(x[1] for x in cand[e])))
 
@@ -182,7 +194,7 @@ def export(dossier):
 if __name__ == '__main__':
     if len(sys.argv) == 6 and sys.argv[1] == 'pages':
         pages(*sys.argv[2:])
-    elif len(sys.argv) == 3 and sys.argv[1] == 'export':
-        export(sys.argv[2])
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'export':
+        export(*sys.argv[2:])
     else:
         sys.exit(__doc__)
