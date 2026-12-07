@@ -20,13 +20,15 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.cell import WriteOnlyCell
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from analyse_inci import analyser, pays_code  # mêmes listes que l'app
 from preparer_validation import mots, score, proche, norm, s, cle_marque  # mêmes règles de rapprochement
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SORTIE = os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx')
 EXTRA = ['Origine', 'Libellé parapharmacie', 'SPF', 'Code-barres proposé (à confirmer)', 'Ressemblance',
          'Composition proposée (même produit, autre format)', 'Composition proposée depuis',
-         'Alerte']
+         'Alerte', 'Grossesse / allaitement : actifs déconseillés (déduit)', "Substances interdites dans l'UE",
+         'Pays (préfixe GS1 du code-barres)']
 CAT = {  # type de soin de la liste parapharmacie → catégorie du catalogue Massyl
     'Crème / baume / fluide': 'Crèmes hydratantes', 'Sérum / concentré': 'Sérums',
     'Nettoyant / démaquillant': 'Nettoyants', 'Masque': 'Masques', 'Lèvres': 'Soins des lèvres',
@@ -327,6 +329,18 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         lignes.append(d)
         vus.add(e)
 
+    # ── Analyse de chaque composition (allergènes, parfum, conservateurs…) et pays du code-barres ──
+    # On ne remplit que les cases vides : une analyse déjà présente dans une fiche est conservée.
+    n_analyse = 0
+    for l in lignes:
+        l['Pays (préfixe GS1 du code-barres)'] = pays_code(l.get('EAN/GTIN'))
+        a = analyser(s(l.get('Liste INCI complète (ordre officiel)')))
+        if a:
+            n_analyse += 1
+        for c, v in a.items():
+            if not s(l.get(c)):
+                l[c] = v
+
     # ── Écriture ──
     out = Workbook(write_only=True)
     cols = H + EXTRA
@@ -343,6 +357,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         ['Produits au total', len(lignes)],
         ['Avec code-barres', avec_ean],
         ['Avec une composition', avec_inci],
+        ['   dont analysées (allergènes, parfum, conservateurs, grossesse…)', n_analyse],
         ['   dont relevées sur le site officiel de la marque (même code-barres)',
          sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION SITE OFFICIEL')],
         ['   dont relevées sur une parapharmacie en ligne (même code-barres)',
