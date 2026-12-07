@@ -381,7 +381,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
         ['Codes-barres proposés par la composition (marque, nom et composition identiques)', n_compo],
         ['Produits sans code-barres ni code proposé',
-         sum(1 for l in lignes if not s(l['EAN/GTIN']) and not s(l['Code-barres proposé (à confirmer)']))],
+         sum(1 for l in lignes if not s(l.get('EAN/GTIN')) and not s(l.get('Code-barres proposé (à confirmer)')))],
         ['Produits parapharmacie avec une composition proposée (même produit, autre format, à valider)', n_comp],
         ['Fiches Massyl dont le code-barres est partagé avec d\'autres fiches (erreur de collecte)',
          sum(1 for m in MA if norm(m['EAN/GTIN']) in partages)],
