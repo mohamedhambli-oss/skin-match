@@ -35,7 +35,7 @@ def adresses(sitemap, profondeur=0):
     if os.path.exists(sitemap):                 # liste d'adresses déjà triée, une par ligne
         return open(sitemap).read().split()
     t = lire(sitemap)
-    L = re.findall(r'<loc>\s*([^<\s]+)', t)
+    L = re.findall(r'<loc>\s*(?:<!\[CDATA\[)?([^<\s\]]+)', t)
     if '<sitemapindex' in t and profondeur < 2:
         return [x for s in L for x in adresses(s, profondeur + 1)]
     return L
@@ -49,16 +49,19 @@ def texte(h):
 
 def inci_de(t):
     """La plus longue suite d'au moins 5 ingrédients commençant par un premier ingrédient habituel."""
-    best = ''
+    best, etiq = '', False
     for m in re.finditer(r'(?i)(?<![A-Za-z])' + DEBUT + r'\b', t):
+        # liste précédée de « Ingrédients » / « Composition » : préférée aux menus de la page
+        e = bool(re.search(r'(?i)(ingr[ée]dients?|composition|inci)\W*$', t[max(0, m.start() - 120):m.start()]))
         seg = t[m.start():m.start() + 6000]
         seg = re.split(r'(?i)\n\s*\n|\b(?:conseils? d.utilisation|mode d.emploi|how to use|pr[ée]cautions?|r[ée]f[ée]rence)\b', seg)[0]
         seg = re.sub(r'\s+', ' ', seg).strip()
         parts = [p.strip() for p in re.split(r'[,.;•](?!\d)|\s[-–]\s', seg) if p.strip()]
         courts = sum(1 for p in parts[:10] if len(p) <= 60)          # des noms d'ingrédients, pas des phrases
         phrases = sum(1 for p in parts if re.search(r"(?i)\b(le|la|les|une|des|du|est|et|pour|vous|votre|son|sa|qui|dans|avec)\b", p))
-        if len(parts) >= 5 and courts >= min(len(parts), 10) - 1 and phrases <= 1 and len(seg) > len(best):
-            best = seg
+        if len(parts) >= 5 and courts >= min(len(parts), 10) - 1 and phrases <= 1 and \
+                (e, len(seg)) > (etiq, len(best)):
+            best, etiq = seg, e
     return best[:5000]
 
 
@@ -109,7 +112,7 @@ def pages(dossier, site, sitemap, motif):
                     time.sleep(60 * (essai + 1))         # le site demande de ralentir
             f.write(json.dumps(d, ensure_ascii=False) + '\n')
             f.flush()
-            time.sleep(1.5)
+            time.sleep(float(os.environ.get('DELAI', 1.5)))   # Crawl-delay du site si plus long
 
 
 def propre(inci):
@@ -171,7 +174,7 @@ def export(*dossiers):
             v = [x for x in v if compatible(x[1], lib[e])]
         if v and len({cle(x[0]) for x in v}) == 1:
             out[e] = v[0]
-        elif v and not re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter', v[0][2]):
+        elif v and not re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie', v[0][2]):
             out[e] = v[0]                                          # le site de la marque fait foi
         else:
             rejets.append((e, lib[e], ' / '.join(x[1] for x in cand[e])))

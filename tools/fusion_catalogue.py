@@ -254,7 +254,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         statut = 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER'
         if not inci and e in marques_dump:
             inci, url = marques_dump[e]
-            if re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter', url):
+            if re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie', url):
                 source, statut = 'Parapharmacie en ligne (même code-barres) : ' + url, 'COMPOSITION PARAPHARMACIE EN LIGNE'
             else:
                 source, statut = 'Site officiel de la marque : ' + url, 'COMPOSITION SITE OFFICIEL'
