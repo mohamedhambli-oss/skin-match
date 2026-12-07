@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Trouve un code-barres aux produits du catalogue qui n'en ont pas, en comparant leur composition
+avec celle des produits dont on connaît le code-barres (pages lues sur les sites des marques et
+des parapharmacies, Open Beauty Facts, lignes du catalogue).
+
+  python3 tools/codes_barres_par_composition.py <dossier de pages> [<dossier>…]
+
+Un code-barres n'est retenu que si la MARQUE correspond, que la COMPOSITION est quasi identique
+(mêmes ingrédients, même ordre en tête de liste) et que le NOM se ressemble. Résultat :
+  data/codes_barres_par_composition.tsv  (ID produit, code(s)-barres, fiabilité, preuve)
+lu ensuite par fusion_catalogue.py, qui le met dans « Code-barres proposé (à confirmer) ».
+"""
+import collections, glob, json, os, re, sys
+import openpyxl
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from preparer_validation import mots, score, plat, cle_marque
+from analyse_inci import norm as inorm
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+SORTIE = os.path.join(ROOT, 'data', 'codes_barres_par_composition.tsv')
+
+
+def ingr(inci):
+    t = [inorm(x) for x in re.split(r'[,;\n•·]+|\.\s+|\s[-–]\s', inci or '')]
+    t = [re.sub(r'^(aqua water|water aqua|aqua|water|eau)( eau| water| aqua)*$', 'aqua', x) for x in t if len(x) > 1]
+    return t
+
+
+def ressemblance(a, b):
+    """Part des ingrédients communs (sur les 20 premiers) et tête de liste identique."""
+    if len(a) < 4 or len(b) < 4:
+        return 0.0
+    A, B = a[:20], b[:20]
+    commun = len(set(A) & set(B)) / max(len(set(A)), len(set(B)))
+    tete = sum(1 for x, y in zip(A[:5], B[:5]) if x == y) / 5
+    return round(0.6 * commun + 0.4 * tete, 2)
+
+
+def main(*dossiers):
+    ws = openpyxl.load_workbook(os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx'), read_only=True)['Catalogue']
+    r = ws.iter_rows(values_only=True)
+    h = list(next(r))
+    ix = {c: h.index(c) for c in ('ID produit', 'EAN/GTIN', 'Nom officiel', 'Marque', 'Gamme', 'Libellé parapharmacie',
+                                  'Liste INCI complète (ordre officiel)', 'Formats / contenances')}
+    rows = list(r)
+
+    # produits de référence : (code-barres, nom, composition, source)
+    ref = []
+    for x in rows:
+        if x[ix['EAN/GTIN']] and x[ix['Liste INCI complète (ordre officiel)']]:
+            ref.append((str(x[ix['EAN/GTIN']]).zfill(13), f"{x[ix['Marque']] or ''} {x[ix['Nom officiel']] or x[ix['Libellé parapharmacie']] or ''}",
+                        x[ix['Liste INCI complète (ordre officiel)']], 'catalogue'))
+    for f in [f for d in dossiers for f in glob.glob(os.path.join(d, 'out_*.jsonl'))]:
+        site = os.path.basename(f)[4:-6]
+        for l in open(f):
+            d = json.loads(l)
+            for e in d.get('ean', []):
+                if d.get('inci'):
+                    ref.append((e.zfill(13)[-13:], d.get('nom', ''), d['inci'], site))
+    # index par mot de marque
+    par_mot = collections.defaultdict(list)
+    for i, (e, n, c, src) in enumerate(ref):
+        for m in set(re.findall(r'[a-z0-9]{3,}', plat(n))):
+            par_mot[m].append(i)
+    ing_ref = {}
+
+    out = []
+    for x in rows:
+        if x[ix['EAN/GTIN']] or not x[ix['Liste INCI complète (ordre officiel)']]:
+            continue
+        marque = cle_marque(x[ix['Marque']] or '')
+        mm = [m for m in re.findall(r'[a-z0-9]{3,}', marque)]
+        if not mm:
+            continue
+        cands = set(par_mot.get(mm[0], []))
+        for m in mm[1:]:
+            cands &= set(par_mot.get(m, []))
+        a = ingr(x[ix['Liste INCI complète (ordre officiel)']])
+        nom = f"{x[ix['Gamme']] or ''} {x[ix['Nom officiel']] or ''}"
+        mn = mots(nom, x[ix['Marque']] or '')
+        bons = collections.defaultdict(list)
+        for i in cands:
+            e, n, c, src = ref[i]
+            if i not in ing_ref:
+                ing_ref[i] = ingr(c)
+            ri = ressemblance(a, ing_ref[i])
+            if ri < 0.85:
+                continue
+            rn = score(mn, mots(n, x[ix['Marque']] or ''))
+            if rn < 0.4:
+                continue
+            bons[e].append((ri, rn, src, n))
+        if not bons:
+            continue
+        # par code-barres : meilleure preuve
+        res = sorted(((max(v)[0], max(v)[1], e, v) for e, v in bons.items()), reverse=True)
+        meilleurs = [t for t in res if t[0] >= res[0][0] - 0.05 and t[1] >= res[0][1] - 0.15]
+        ri, rn = res[0][0], res[0][1]
+        fiab = 'sûr' if ri >= 0.95 and rn >= 0.6 else 'probable'
+        codes = [t[2] for t in meilleurs][:4]
+        preuve = ' | '.join(f"{t[3][0][3][:60]} ({t[3][0][2]}, compo {t[0]:.2f}, nom {t[1]:.2f})" for t in meilleurs[:3])
+        out.append((x[ix['ID produit']], ';'.join(codes), fiab, preuve, x[ix['Marque']], x[ix['Nom officiel']]))
+
+    with open(SORTIE, 'w', encoding='utf-8') as f:
+        f.write('ID produit\tCode-barres\tFiabilité\tPreuve\tMarque\tProduit\n')
+        for o in out:
+            f.write('\t'.join(str(c or '').replace('\t', ' ') for c in o) + '\n')
+    c = collections.Counter(o[2] for o in out)
+    print(f'{len(out)} produits sans code-barres rapprochés par la composition : {dict(c)} (sur '
+          f'{sum(1 for x in rows if not x[ix["EAN/GTIN"]])} sans code-barres)')
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:])
