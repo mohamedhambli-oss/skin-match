@@ -37,18 +37,54 @@ def ressemblance(a, b):
     return round(0.6 * commun + 0.4 * tete, 2)
 
 
+GROUPES = [  # mots qui distinguent deux produits voisins de la même gamme
+    (r'\b(jour|day)\b', r'\b(nuit|night)\b'),
+    (r'\b(riche|rich|nutri\w*)\b', r'\b(legere?|light|fluide|fluid)\b'),
+    (r'\b(yeux|eyes?|regard)\b', r'\b(levres?|lips?)\b', r'\b(mains?|hands?)\b', r'\b(corps|body)\b',
+     r'\b(pieds?|feet|foot)\b'),
+]
+PRESENCE = [r'\b(teinte?e?s?|tinted|colou?r\w*|unifiant)\b', r'\b(enfants?|kids?|bebes?|baby|pediatri\w*)\b',
+            r'\b(hommes?|men)\b', r'\b(mineral\w*)\b', r'\b(sans parfum|non parfume\w*|fragrance free)\b']
+
+
+NOMS = dict(zip(PRESENCE, ['teinté', 'enfant / bébé', 'homme', 'minéral', 'sans parfum']))
+
+
+def controles(nom_a, nom_b, code, pref):
+    """Raisons de douter d'un rapprochement (chaîne vide si aucune)."""
+    a, b = plat(nom_a), plat(nom_b)
+    r = []
+    sa = {int(x) for x in re.findall(r'spf\s*(\d{1,2})', a)}
+    sb = {int(x) for x in re.findall(r'spf\s*(\d{1,2})', b)}
+    if (sa or sb) and sa != sb and not (sa and sb and sa & sb):
+        r.append('indice SPF différent')
+    for g in GROUPES:
+        ia = {k for k, m in enumerate(g) if re.search(m, a)}
+        ib = {k for k, m in enumerate(g) if re.search(m, b)}
+        if ia and ib and not ia & ib:
+            r.append('variante différente (' + re.sub(r'[\\b()?]', '', g[min(ia)]).split('|')[0] + ' / ' +
+                     re.sub(r'[\\b()?]', '', g[min(ib)]).split('|')[0] + ')')
+    for m in PRESENCE:
+        if bool(re.search(m, a)) != bool(re.search(m, b)):
+            r.append('variante différente (' + NOMS.get(m, '?') + ')')
+    if pref and sum(pref.values()) >= 3 and code.zfill(13)[:7] not in pref:
+        r.append('code-barres hors des préfixes habituels de la marque')
+    return ', '.join(r)
+
+
 def main(*dossiers):
     ws = openpyxl.load_workbook(os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx'), read_only=True)['Catalogue']
     r = ws.iter_rows(values_only=True)
     h = list(next(r))
     ix = {c: h.index(c) for c in ('ID produit', 'EAN/GTIN', 'Nom officiel', 'Marque', 'Gamme', 'Libellé parapharmacie',
-                                  'Liste INCI complète (ordre officiel)', 'Formats / contenances')}
+                                  'Liste INCI complète (ordre officiel)', 'Formats / contenances', 'Ressemblance')}
     rows = list(r)
 
     # produits de référence : (code-barres, nom, composition, source)
     ref = []
     for x in rows:
-        if x[ix['EAN/GTIN']] and x[ix['Liste INCI complète (ordre officiel)']]:
+        if x[ix['EAN/GTIN']] and x[ix['Liste INCI complète (ordre officiel)']] and \
+                not str(x[ix['Ressemblance']] or '').startswith('code validé'):   # pas de preuve circulaire
             ref.append((str(x[ix['EAN/GTIN']]).zfill(13), f"{x[ix['Marque']] or ''} {x[ix['Nom officiel']] or x[ix['Libellé parapharmacie']] or ''}",
                         x[ix['Liste INCI complète (ordre officiel)']], 'catalogue'))
     for f in [f for d in dossiers for f in glob.glob(os.path.join(d, 'out_*.jsonl'))]:
@@ -58,6 +94,17 @@ def main(*dossiers):
             for e in d.get('ean', []):
                 if d.get('inci'):
                     ref.append((e.zfill(13)[-13:], d.get('nom', ''), d['inci'], site))
+    obf = os.path.join(ROOT, 'data', 'compositions_obf.tsv')
+    if os.path.exists(obf):
+        for ligne in open(obf, encoding='utf-8').read().splitlines()[1:]:
+            c = (ligne.split('\t') + ['', '', ''])[:3]
+            if c[0] and c[1]:
+                ref.append((c[0].zfill(13), c[2], c[1], 'Open Beauty Facts'))
+    # préfixes d'entreprise GS1 (7 premiers chiffres) connus pour chaque marque
+    prefixes = collections.defaultdict(collections.Counter)
+    for x in rows:
+        if x[ix['EAN/GTIN']] and x[ix['Marque']] and not str(x[ix['Ressemblance']] or '').startswith('code validé'):
+            prefixes[cle_marque(x[ix['Marque']])][str(x[ix['EAN/GTIN']]).zfill(13)[:7]] += 1
     # index par mot de marque
     par_mot = collections.defaultdict(list)
     for i, (e, n, c, src) in enumerate(ref):
@@ -67,7 +114,8 @@ def main(*dossiers):
 
     out = []
     for x in rows:
-        if x[ix['EAN/GTIN']] or not x[ix['Liste INCI complète (ordre officiel)']]:
+        valide = str(x[ix['Ressemblance']] or '').startswith('code validé')   # code venu d'ici : on le refait
+        if (x[ix['EAN/GTIN']] and not valide) or not x[ix['Liste INCI complète (ordre officiel)']]:
             continue
         marque = cle_marque(x[ix['Marque']] or '')
         mm = [m for m in re.findall(r'[a-z0-9]{3,}', marque)]
@@ -99,8 +147,24 @@ def main(*dossiers):
         ri, rn = res[0][0], res[0][1]
         fiab = 'sûr' if ri >= 0.95 and rn >= 0.6 else 'probable'
         codes = [t[2] for t in meilleurs][:4]
+        doute = controles(nom, res[0][3][0][3], codes[0], prefixes.get(marque))
+        if fiab == 'sûr' and doute:
+            fiab = 'probable'
         preuve = ' | '.join(f"{t[3][0][3][:60]} ({t[3][0][2]}, compo {t[0]:.2f}, nom {t[1]:.2f})" for t in meilleurs[:3])
-        out.append((x[ix['ID produit']], ';'.join(codes), fiab, preuve, x[ix['Marque']], x[ix['Nom officiel']]))
+        if doute:
+            preuve = 'À VÉRIFIER : ' + doute + ' — ' + preuve
+        out.append([x[ix['ID produit']], ';'.join(codes), fiab, preuve, x[ix['Marque']], x[ix['Nom officiel']]])
+
+    # un même code « sûr » donné à deux produits de noms différents : aucun des deux n'est sûr
+    par_code = collections.defaultdict(list)
+    for o in out:
+        par_code[o[1].split(';')[0]].append(o)
+    for code, l in par_code.items():
+        if len({plat(o[5] or '') for o in l}) > 1:
+            for o in l:
+                if o[2] == 'sûr':
+                    o[2] = 'probable'
+                    o[3] = f'À VÉRIFIER : code aussi trouvé pour {len(l) - 1} autre(s) produit(s) — ' + o[3]
 
     with open(SORTIE, 'w', encoding='utf-8') as f:
         f.write('ID produit\tCode-barres\tFiabilité\tPreuve\tMarque\tProduit\n')
@@ -108,7 +172,7 @@ def main(*dossiers):
             f.write('\t'.join(str(c or '').replace('\t', ' ') for c in o) + '\n')
     c = collections.Counter(o[2] for o in out)
     print(f'{len(out)} produits sans code-barres rapprochés par la composition : {dict(c)} (sur '
-          f'{sum(1 for x in rows if not x[ix["EAN/GTIN"]])} sans code-barres)')
+          f'{sum(1 for x in rows if not x[ix["EAN/GTIN"]] or str(x[ix["Ressemblance"]] or "").startswith("code validé"))} sans code-barres d\'origine)')
 
 
 if __name__ == '__main__':

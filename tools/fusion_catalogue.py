@@ -340,14 +340,40 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         for ligne in open(f_compo, encoding='utf-8').read().splitlines()[1:]:
             c = ligne.split('\t')
             par_compo[c[0]] = c
-    n_compo = 0
+    # Code « sûr » (marque, nom et composition identiques) : il passe dans la colonne officielle
+    # (accord de l'utilisateur). S'il est déjà porté par une autre ligne, c'est le même produit :
+    # les deux lignes sont fusionnées (aucune information perdue, la ligne gardée complète l'autre).
+    n_compo = n_valide = n_fusion = 0
+    ean_de = {norm(l['EAN/GTIN']): l for l in lignes if s(l.get('EAN/GTIN'))}
+    fusionnees = set()
     for l in lignes:
         c = par_compo.get(s(l.get('ID produit')))
-        if c and not s(l.get('EAN/GTIN')) and not s(l.get('Libellé parapharmacie')).startswith('Web ('):
+        if not c or s(l.get('EAN/GTIN')) or s(l.get('Libellé parapharmacie')).startswith('Web ('):
+            continue
+        n_compo += 1
+        codes = c[1].split(';')
+        if c[2] == 'sûr':
+            l['EAN/GTIN'] = codes[0]
+            l['Code-barres proposé (à confirmer)'] = ';'.join(codes[1:])
+            l['Ressemblance'] = 'code validé : même marque, même nom, même composition' + \
+                                (' (autres formats proposés à côté)' if codes[1:] else '')
+            l['Libellé parapharmacie'] = s(l.get('Libellé parapharmacie')) or c[3][:250]
+            n_valide += 1
+            autre = ean_de.get(norm(codes[0]))
+            if autre is not None and autre is not l and id(autre) not in fusionnees:
+                for k, v in autre.items():
+                    if s(v) and not s(l.get(k)):
+                        l[k] = v
+                l['Alerte'] = (s(l.get('Alerte')) + ' · ' if s(l.get('Alerte')) else '') + \
+                    f"Fusionné avec {s(autre.get('ID produit'))} ({s(autre.get('Origine'))}) : même produit"
+                fusionnees.add(id(autre))
+                n_fusion += 1
+            ean_de[norm(codes[0])] = l
+        else:
             l['Code-barres proposé (à confirmer)'] = c[1]
             l['Ressemblance'] = f'même composition ({c[2]})'
             l['Libellé parapharmacie'] = c[3][:250]
-            n_compo += 1
+    lignes = [l for l in lignes if id(l) not in fusionnees]
     for l in lignes:
         l['Pays (préfixe GS1 du code-barres)'] = pays_code(l.get('EAN/GTIN'))
         a = analyser(s(l.get('Liste INCI complète (ordre officiel)')))
@@ -379,7 +405,9 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         ['   dont relevées sur une parapharmacie en ligne (même code-barres)',
          sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION PARAPHARMACIE EN LIGNE')],
         ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
-        ['Codes-barres proposés par la composition (marque, nom et composition identiques)', n_compo],
+        ['Codes-barres trouvés par la composition (marque, nom et composition identiques)', n_compo],
+        ['   dont validés (sûrs) et passés dans EAN/GTIN', n_valide],
+        ['   dont lignes en double fusionnées (même produit présent deux fois)', n_fusion],
         ['Produits sans code-barres ni code proposé',
          sum(1 for l in lignes if not s(l.get('EAN/GTIN')) and not s(l.get('Code-barres proposé (à confirmer)')))],
         ['Produits parapharmacie avec une composition proposée (même produit, autre format, à valider)', n_comp],
