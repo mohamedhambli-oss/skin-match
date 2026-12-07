@@ -168,16 +168,37 @@ def export(*dossiers):
                     rejets.append((e, lib[e], d['nom']))
                 else:
                     cand[e].append((inci, d['nom'], d['url']))
+    from codes_barres_par_composition import ingr, ressemblance
+    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic'
     out = {}
     for e, v in cand.items():
-        if len({cle(x[0]) for x in v}) > 1:                        # code sur plusieurs pages aux compositions différentes
-            v = [x for x in v if compatible(x[1], lib[e])]
-        if v and len({cle(x[0]) for x in v}) == 1:
+        if len({cle(x[0]) for x in v}) == 1:
             out[e] = v[0]
-        elif v and not re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie', v[0][2]):
-            out[e] = v[0]                                          # le site de la marque fait foi
+            continue
+        # Compositions différentes pour un même code : on regroupe celles qui sont quasi identiques
+        # (« Water (aqua) » / « Aqua », majuscules, astérisques…). Le site de la marque fait foi ;
+        # sinon la version donnée par le plus de sites l'emporte ; à égalité, on écarte.
+        I = [ingr(x[0]) for x in v]
+        groupes = []
+        for k in range(len(v)):
+            for g in groupes:
+                if ressemblance(I[g[0]], I[k]) >= 0.9:
+                    g.append(k)
+                    break
+            else:
+                groupes.append([k])
+        marque = [g for g in groupes if any(not re.search(PARA, v[k][2]) for k in g)]
+        if len(marque) == 1:
+            g = marque[0]
+            k = next(k for k in g if not re.search(PARA, v[k][2]))
         else:
-            rejets.append((e, lib[e], ' / '.join(x[1] for x in cand[e])))
+            groupes.sort(key=len, reverse=True)
+            if len(groupes) > 1 and len(groupes[0]) == len(groupes[1]):
+                rejets.append((e, lib[e], ' / '.join(x[1] for x in v)))
+                continue
+            g = groupes[0]
+            k = max(g, key=lambda k: len(I[k]))
+        out[e] = v[k]
 
     def ligne(*x):
         return '\t'.join(str(c).replace('\t', ' ').replace('\n', ' ') for c in x) + '\n'
