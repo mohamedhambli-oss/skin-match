@@ -114,7 +114,7 @@ def pays_code(ean):
 
 
 def _ingredients(inci):
-    return [t for t in (norm(x) for x in re.split(r'[,;\n•·]+', inci or '')) if len(t) > 1]
+    return [t for t in (norm(x) for x in re.split(r'[,;\n•·]+|\.\s+|\s[-–]\s', inci or '')) if len(t) > 1]
 
 
 def _a(tok, mot):
@@ -124,7 +124,7 @@ def _a(tok, mot):
 def analyser(inci):
     """Renvoie {colonne: valeur} pour une liste INCI non vide."""
     ing = _ingredients(inci)
-    if len(ing) < 2:
+    if not ing:
         return {}
     tout = ' , '.join(ing)
     allerg = []
