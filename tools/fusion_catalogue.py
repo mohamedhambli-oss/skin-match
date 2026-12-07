@@ -359,7 +359,9 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             # la ligne qui porte déjà ce code doit être le même produit : même composition (si elle en a une)
             # et pas de variante contradictoire dans les noms ; sinon on ne valide rien
             ia, ib = ingr(s(l.get(COL))), ingr(s(autre.get(COL)))
-            if ib and ressemblance(ia, ib) < 0.9:
+            if s(autre.get('Origine')) == 'Massyl' and s(l.get('Origine')) == 'Massyl':
+                conflit = f"code déjà porté par la fiche Massyl {s(autre.get('ID produit'))} (autre teinte ou format ?)"
+            elif ib and ressemblance(ia, ib) < 0.9:
                 conflit = f"code déjà porté par {s(autre.get('ID produit'))} dont la composition diffère"
             else:
                 conflit = controles(f"{s(l.get('Gamme'))} {s(l.get('Nom officiel'))}",
