@@ -21,6 +21,7 @@ from openpyxl.cell import WriteOnlyCell
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from analyse_inci import analyser, pays_code  # mêmes listes que l'app
+from codes_barres_par_composition import ingr, ressemblance, controles
 from preparer_validation import mots, score, proche, norm, s, cle_marque  # mêmes règles de rapprochement
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -352,14 +353,24 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             continue
         n_compo += 1
         codes = c[1].split(';')
-        if c[2] == 'sûr':
+        autre = ean_de.get(norm(codes[0]))
+        conflit = ''
+        if c[2] == 'sûr' and autre is not None and autre is not l:
+            # la ligne qui porte déjà ce code doit être le même produit : même composition (si elle en a une)
+            # et pas de variante contradictoire dans les noms ; sinon on ne valide rien
+            ia, ib = ingr(s(l.get(COL))), ingr(s(autre.get(COL)))
+            if ib and ressemblance(ia, ib) < 0.9:
+                conflit = f"code déjà porté par {s(autre.get('ID produit'))} dont la composition diffère"
+            else:
+                conflit = controles(f"{s(l.get('Gamme'))} {s(l.get('Nom officiel'))}",
+                                    s(autre.get('Nom officiel')) or s(autre.get('Libellé parapharmacie')), codes[0], None)
+        if c[2] == 'sûr' and not conflit:
             l['EAN/GTIN'] = codes[0]
             l['Code-barres proposé (à confirmer)'] = ';'.join(codes[1:])
             l['Ressemblance'] = 'code validé : même marque, même nom, même composition' + \
                                 (' (autres formats proposés à côté)' if codes[1:] else '')
             l['Libellé parapharmacie'] = s(l.get('Libellé parapharmacie')) or c[3][:250]
             n_valide += 1
-            autre = ean_de.get(norm(codes[0]))
             if autre is not None and autre is not l and id(autre) not in fusionnees:
                 for k, v in autre.items():
                     if s(v) and not s(l.get(k)):
@@ -371,7 +382,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             ean_de[norm(codes[0])] = l
         else:
             l['Code-barres proposé (à confirmer)'] = c[1]
-            l['Ressemblance'] = f'même composition ({c[2]})'
+            l['Ressemblance'] = f'même composition ({c[2]})' + (f' — À VÉRIFIER : {conflit}' if conflit else '')
             l['Libellé parapharmacie'] = c[3][:250]
     lignes = [l for l in lignes if id(l) not in fusionnees]
     for l in lignes:

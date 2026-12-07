@@ -43,7 +43,7 @@ GROUPES = [  # mots qui distinguent deux produits voisins de la même gamme
     (r'\b(yeux|eyes?|regard)\b', r'\b(levres?|lips?)\b', r'\b(mains?|hands?)\b', r'\b(corps|body)\b',
      r'\b(pieds?|feet|foot)\b'),
 ]
-PRESENCE = [r'\b(teinte?e?s?|tinted|colou?r\w*|unifiant)\b', r'\b(enfants?|kids?|bebes?|baby|pediatri\w*)\b',
+PRESENCE = [r'\b(teinte?e?s?|teint|tein|tinted|colou?r\w*|unifiant)\b', r'\b(enfants?|kids?|bebes?|baby|pediatri\w*|ped)\b',
             r'\b(hommes?|men)\b', r'\b(mineral\w*)\b', r'\b(sans parfum|non parfume\w*|fragrance free)\b']
 
 
@@ -54,9 +54,9 @@ def controles(nom_a, nom_b, code, pref):
     """Raisons de douter d'un rapprochement (chaîne vide si aucune)."""
     a, b = plat(nom_a), plat(nom_b)
     r = []
-    sa = {int(x) for x in re.findall(r'spf\s*(\d{1,2})', a)}
-    sb = {int(x) for x in re.findall(r'spf\s*(\d{1,2})', b)}
-    if (sa or sb) and sa != sb and not (sa and sb and sa & sb):
+    spf = lambda n: {int(x) for x in re.findall(r'spf\s*(\d{1,2})|(?<!\d)(\d{2})\s*\+', n) for x in x if x}
+    sa, sb = spf(a), spf(b)
+    if sa and sb and not sa & sb:          # un libellé abrégé sans indice n'est pas une contradiction
         r.append('indice SPF différent')
     for g in GROUPES:
         ia = {k for k, m in enumerate(g) if re.search(m, a)}
