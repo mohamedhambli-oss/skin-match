@@ -246,6 +246,15 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             if norm(code) and comp:
                 marques_dump[norm(code)] = (comp, url)
 
+    # Compositions trouvées par le nom (tools/compositions_par_nom.py) : même marque, même nom, sans contradiction
+    par_nom = {}
+    f_nom = os.path.join(ROOT, 'data', 'compositions_par_nom.tsv')
+    if os.path.exists(f_nom):
+        for ligne in open(f_nom, encoding='utf-8').read().splitlines()[1:]:
+            c = ligne.split('\t')
+            if len(c) >= 8 and c[7]:
+                par_nom[c[0]] = (c[7], c[3], c[4])
+
     # Parapharmacie (le gros du volume) : code-barres sûr, pas encore de composition
     app_c = {norm(c['code_barres']): c for c in APP_C if norm(c['code_barres'])}
     for e, p in PH.items():
@@ -263,6 +272,10 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
                 source, statut = 'Site officiel de la marque : ' + url, 'COMPOSITION SITE OFFICIEL'
         elif not inci and e in obf_dump:
             inci, source, statut = obf_dump[e], 'Open Beauty Facts (non vérifiée)', 'COMPOSITION NON VÉRIFIÉE'
+        elif not inci and 'PHA-' + p['code'] in par_nom:
+            inci, nom_src, ou = par_nom['PHA-' + p['code']]
+            source = f'Même produit trouvé par le nom (« {nom_src[:80]} ») : ' + (ou if ou.startswith('http') else 'ligne ' + ou.replace('catalogue ', ''))
+            statut = 'COMPOSITION RAPPROCHÉE PAR LE NOM'
         d = vide()
         d.update({'ID produit': 'PHA-' + p['code'], 'Marque': ph_vers_marque.get(p['marque'], p['marque']),
                   'Nom officiel': p['nom'], 'Catégorie': ('Soins du corps' if p['cat'].startswith('Corps') else 'Soins solaires' if p['cat'] == 'Solaire'
@@ -417,6 +430,8 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
          sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION SITE OFFICIEL')],
         ['   dont relevées sur une parapharmacie en ligne (même code-barres)',
          sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION PARAPHARMACIE EN LIGNE')],
+        ['   dont trouvées par le nom du produit (même marque, même nom, autre format ou page sans code-barres)',
+         sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION RAPPROCHÉE PAR LE NOM')],
         ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
         ['Codes-barres trouvés par la composition (marque, nom et composition identiques)', n_compo],
         ['   dont validés (sûrs) et passés dans EAN/GTIN', n_valide],
