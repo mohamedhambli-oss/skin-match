@@ -79,6 +79,16 @@ def nom(h):
 def page(u):
     h = lire(u)
     d = {'url': u, 'nom': nom(h), 'ean': codes(h), 'inci': inci_de(texte(h))}
+    if not d['inci']:                           # liste séparée par des espaces (« Composition » : Water (Aqua)  Sesamum…)
+        for m in re.finditer(r'(?i)<(?:strong|b|h\d)[^>]*>\s*(?:composition|ingr[ée]dients|inci)\s*:?\s*</(?:strong|b|h\d)>(.{50,4000}?)</p>', h, re.S):
+            seg = texte(m.group(1))
+            seg = re.split(r'(?i)\s[1-3*]+\s*(?=issu|d.origine|from|ingr)', seg)[0]          # note « 1 issu d'huiles… »
+            seg = re.sub(r'(?<=[A-Za-z)])[ \t]+[1-3*]+(?=\s|,|$)', '', seg)      # renvois « 1 » des huiles essentielles
+            if seg.count(',') < 3:
+                seg = re.sub(r'\s{2,}', ', ', seg.strip())
+            d['inci'] = inci_de(seg)
+            if d['inci']:
+                break
     if not d['inci']:                           # liste rangée dans un script (thème Shopify : ingredient_list = `…`)
         m = re.search(r'(?is)ingredients?_?list\w*\s*=\s*`(.*?)`', h)
         if m:
@@ -173,7 +183,7 @@ def export(*dossiers):
                 else:
                     cand[e].append((inci, d['nom'], d['url']))
     from codes_barres_par_composition import ingr, ressemblance
-    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo'
+    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare'
     out = {}
     for e, v in cand.items():
         if len({cle(x[0]) for x in v}) == 1:
