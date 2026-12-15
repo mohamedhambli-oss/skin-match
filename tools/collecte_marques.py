@@ -79,6 +79,10 @@ def nom(h):
 def page(u):
     h = lire(u)
     d = {'url': u, 'nom': nom(h), 'ean': codes(h), 'inci': inci_de(texte(h))}
+    if not d['inci']:                           # liste rangée dans un script (thème Shopify : ingredient_list = `…`)
+        m = re.search(r'(?is)ingredients?_?list\w*\s*=\s*`(.*?)`', h)
+        if m:
+            d['inci'] = inci_de(texte(m.group(1)))
     if '/products/' in u:                       # boutique Shopify : codes-barres exacts des variantes
         j = json.loads(lire(u.split('?')[0] + '.js'))
         d['ean'] = sorted({(v.get('barcode') or '').strip() for v in j.get('variants', [])
@@ -169,7 +173,7 @@ def export(*dossiers):
                 else:
                     cand[e].append((inci, d['nom'], d['url']))
     from codes_barres_par_composition import ingr, ressemblance
-    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic'
+    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo'
     out = {}
     for e, v in cand.items():
         if len({cle(x[0]) for x in v}) == 1:
