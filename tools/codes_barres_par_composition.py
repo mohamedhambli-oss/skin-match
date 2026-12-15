@@ -90,6 +90,8 @@ def main(*dossiers):
     for f in [f for d in dossiers for f in glob.glob(os.path.join(d, 'out_*.jsonl'))]:
         site = os.path.basename(f)[4:-6]
         for l in open(f):
+            if not l.endswith('\n'):
+                continue  # ligne en cours d'écriture
             d = json.loads(l)
             for e in d.get('ean', []):
                 if d.get('inci'):

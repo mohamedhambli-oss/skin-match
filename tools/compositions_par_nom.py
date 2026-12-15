@@ -61,6 +61,7 @@ for x in rows:
 for f in [f for d in DOSSIERS for f in glob.glob(os.path.join(d,'out_*.jsonl'))]:
     s=f.split('out_')[1][:-6]
     for l in open(f):
+        if not l.endswith('\n'): continue  # ligne en cours d'écriture
         d=json.loads(l)
         if d.get('inci') and len(ingr(d['inci']))>=5: src.append((SITE.get(s,'')+' '+d.get('nom',''),d['inci'],d['url']))
 par=collections.defaultdict(list)
