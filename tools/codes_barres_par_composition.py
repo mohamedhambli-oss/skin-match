@@ -15,7 +15,7 @@ import openpyxl
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from preparer_validation import mots, score, plat, cle_marque
-from analyse_inci import norm as inorm
+from analyse_inci import norm as inorm, nettoie_inci
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SORTIE = os.path.join(ROOT, 'data', 'codes_barres_par_composition.tsv')
@@ -93,9 +93,10 @@ def main(*dossiers):
             if not l.endswith('\n'):
                 continue  # ligne en cours d'écriture
             d = json.loads(l)
+            inc = nettoie_inci(d.get('inci') or '')     # description, liste coupée, coffret → écarté
             for e in d.get('ean', []):
-                if d.get('inci'):
-                    ref.append((e.zfill(13)[-13:], d.get('nom', ''), d['inci'], site))
+                if inc:
+                    ref.append((e.zfill(13)[-13:], d.get('nom', ''), inc, site))
     obf = os.path.join(ROOT, 'data', 'compositions_obf.tsv')
     if os.path.exists(obf):
         for ligne in open(obf, encoding='utf-8').read().splitlines()[1:]:

@@ -211,3 +211,53 @@ if __name__ == '__main__':
                          'Retinol, Phenoxyethanol, Lavandula Angustifolia Oil, Helianthus Annuus Seed Oil').items():
         print(f'{k} : {v}')
     print(pays_code('3337875909280'), '|', pays_code('8710604763189'))
+
+
+# ── Contrôle qu'un texte relevé sur une page est bien une liste d'ingrédients ──
+# (et pas une description, un mode d'emploi, une liste coupée par « … » ou le contenu d'un coffret)
+_PROSE = re.compile(r"(?i)\b(visage|cuir chevelu|nourrissons?|enfants?|adultes?|appliquer|application|utilisation|"
+                    r"exposition|pollens?|biod[ée]gradable|adapt[ée]e?s?|peaux? (?:s[èe]ches?|sensibles?|irrit[ée]es?|grasses?)|"
+                    r"zones? intimes?|se r[ée]f[ée]rer|voir (?:la|l')|liste (?:compl[èe]te|sur)|emballage|packaging|"
+                    r"r[ée]sultats?|test[ée]e? sous|efficacit[ée]|texture|parfum d[ée]licat|"
+                    r"è composto|contiene|ideale per|indicato|uso|applicare|pelle|"
+                    r"apply|suitable|skin type|directions)\b")
+_VOLUME = re.compile(r"(?i)\b\d+(?:[.,]\d+)?\s?(?:ml|g|gr)\b")
+
+
+_PHRASE = re.compile(r"(?i)\b(cette|cet|ces|est|sont|a été|ont été|figure|lisez|liste|reste|selon|merci|"
+                     r"conditionnement|contient|composition|ingr[ée]dients?|the|this|is|are|may|please)\b")
+
+
+def nettoie_inci(t):
+    """Liste INCI débarrassée d'une phrase ajoutée par le site à la fin (« Cette liste… », « Lisez l'emballage… »),
+    ou '' si le texte n'est pas une vraie liste INCI complète."""
+    t = (t or '').strip()
+    # phrase finale du site : après le dernier ingrédient, « . » puis une phrase (≥ 5 mots, mots courants)
+    m = re.search(r'\.\s+(?=[A-ZÀ-Ü][^,;]{25,}$)', t)
+    if m:
+        queue = t[m.end():]
+        if len(queue.split()) >= 5 and _PHRASE.search(queue):
+            if len(_VOLUME.findall(queue)) >= 2:
+                return ''                              # « Conditionnement : crème 200 ml, crème 75 ml… » : un coffret
+            t = t[:m.start()].strip()
+    return t if inci_valide(t) else ''
+
+
+def inci_valide(t):
+    """True si le texte ressemble à une vraie liste INCI complète (sinon : on ne la prend pas)."""
+    t = (t or '').strip()
+    if not t or re.search(r'(\.\.\.|…)\s*$', t) or re.search(r'(\.\.\.|…)\s*[,;]', t):
+        return False                                   # liste coupée par le site
+    items = [x.strip() for x in re.split(r'[,;•·]|\s[-–]\s|\.\s+(?=[A-Z])', t) if x.strip()]
+    if len(items) < 5:
+        return False
+    if re.search(r"(?i)se r[ée]f[ée]rer|voir (?:la|l')? ?(?:liste|emballage|étui|boîte)|sur l'emballage|sur la boîte|liste compl[èe]te|lisez l'emballage", t):
+        return False                                   # renvoi vers l'emballage : liste incomplète
+    if len(_PROSE.findall(t)) >= 2:
+        return False                                   # description / mode d'emploi
+    if len(_VOLUME.findall(t)) >= 2:
+        return False                                   # contenu d'un coffret (« Baume 15g, Crème 50ml… »)
+    longs = sum(1 for x in items if len(re.sub(r'\([^)]*\)', '', x).split('/')[0].split()) > 7)
+    if longs / len(items) > 0.25:
+        return False                                   # des phrases, pas des noms d'ingrédients
+    return True

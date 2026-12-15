@@ -143,6 +143,7 @@ def export(*dossiers):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import openpyxl
     from fusion_catalogue import compatible
+    from analyse_inci import nettoie_inci
     ws = openpyxl.load_workbook(os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx'), read_only=True)['Catalogue']
     rows = ws.iter_rows(values_only=True)
     h = list(next(rows))
@@ -173,7 +174,7 @@ def export(*dossiers):
             if not l.endswith('\n'):
                 continue  # ligne en cours d'écriture
             d = json.loads(l)
-            inci = propre(d.get('inci', ''))
+            inci = nettoie_inci(propre(d.get('inci', '')))   # description, liste coupée, coffret → écarté
             if len(re.split(r'[,;•](?!\d)', inci)) < 5:
                 continue
             if not d.get('ean') and site in MARQUE_SANS_CODE:

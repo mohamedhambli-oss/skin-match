@@ -14,6 +14,7 @@ import sys,os,glob,json,re,collections,random
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import openpyxl
 from preparer_validation import plat,cle_marque,proche
+from analyse_inci import nettoie_inci
 from fusion_catalogue import compatible
 from codes_barres_par_composition import ingr,ressemblance,controles
 DOSSIERS=sys.argv[1:]
@@ -63,7 +64,8 @@ for f in [f for d in DOSSIERS for f in glob.glob(os.path.join(d,'out_*.jsonl'))]
     for l in open(f):
         if not l.endswith('\n'): continue  # ligne en cours d'écriture
         d=json.loads(l)
-        if d.get('inci') and len(ingr(d['inci']))>=5: src.append((SITE.get(s,'')+' '+d.get('nom',''),d['inci'],d['url']))
+        inc=nettoie_inci(d.get('inci') or '')   # description, liste coupée, coffret → écarté
+        if inc and len(ingr(inc))>=5: src.append((SITE.get(s,'')+' '+d.get('nom',''),inc,d['url']))
 par=collections.defaultdict(list)
 for i,(n,_,_) in enumerate(src):
     for w in set(re.findall(r'[a-z0-9]{3,}',plat(n))): par[w].append(i)
