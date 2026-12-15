@@ -146,14 +146,17 @@ def export(*dossiers):
     ws = openpyxl.load_workbook(os.path.join(ROOT, 'data', 'SKIN_MATCH_CATALOGUE_UNIFIE.xlsx'), read_only=True)['Catalogue']
     rows = ws.iter_rows(values_only=True)
     h = list(next(rows))
-    iL, iE, iI, iO, iS = (h.index(c) for c in ('Libellé parapharmacie', 'EAN/GTIN', 'Liste INCI complète (ordre officiel)',
-                                                'Origine', 'Statut qualité'))
+    iL, iE, iI, iO, iS, iSrc = (h.index(c) for c in ('Libellé parapharmacie', 'EAN/GTIN', 'Liste INCI complète (ordre officiel)',
+                                                      'Origine', 'Statut qualité', 'Source INCI'))
+    # Lire le catalogue DE BASE (fusion faite sans les fichiers trouvés sur le web, cf. integre) :
+    # composition absente, ou seulement celle d'Open Beauty Facts (non vérifiée) → on cherche mieux.
     lib, manque = {}, set()
     for r in rows:
         if r[iO] == 'Liste parapharmacie':
             e = str(r[iE] or '').zfill(13)
             lib[e] = r[iL] or ''
-            if not r[iI] or r[iS] in ('COMPOSITION SITE OFFICIEL', 'COMPOSITION PARAPHARMACIE EN LIGNE'):
+            if not r[iI] or r[iS] in ('COMPOSITION SITE OFFICIEL', 'COMPOSITION PARAPHARMACIE EN LIGNE') or \
+                    str(r[iSrc] or '').startswith('Open Beauty Facts'):
                 manque.add(e)
 
     def spf(n):
@@ -185,7 +188,7 @@ def export(*dossiers):
                 else:
                     cand[e].append((inci, d['nom'], d['url']))
     from codes_barres_par_composition import ingr, ressemblance
-    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare'
+    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare|beautysuccess'
     out = {}
     for e, v in cand.items():
         if len({cle(x[0]) for x in v}) == 1:

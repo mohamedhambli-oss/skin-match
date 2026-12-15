@@ -266,7 +266,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         statut = 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER'
         if not inci and e in marques_dump:
             inci, url = marques_dump[e]
-            if re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare', url):
+            if re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare|beautysuccess', url):
                 source, statut = 'Parapharmacie en ligne (même code-barres) : ' + url, 'COMPOSITION PARAPHARMACIE EN LIGNE'
             else:
                 source, statut = 'Site officiel de la marque : ' + url, 'COMPOSITION SITE OFFICIEL'
@@ -400,6 +400,30 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             l['Ressemblance'] = f'même composition ({c[2]})' + (f' — À VÉRIFIER : {conflit}' if conflit else '')
             l['Libellé parapharmacie'] = c[3][:250]
     lignes = [l for l in lignes if id(l) not in fusionnees]
+    # Statut de commercialisation d'après VIDAL (tools/statut_vidal.py), par code-barres : un produit
+    # « Supprimé » chez VIDAL est marqué plus commercialisé (on ne cherche plus sa composition).
+    vidal = {}
+    f_vidal = os.path.join(ROOT, 'data', 'statut_vidal.tsv')
+    if os.path.exists(f_vidal):
+        for ligne in open(f_vidal, encoding='utf-8').read().splitlines()[1:]:
+            c = (ligne.split('\t') + [''] * 5)[:5]
+            vidal[norm(c[0])] = c
+    n_arret = n_arret_sans = n_vidal = 0
+    for l in lignes:
+        v = vidal.get(norm(l.get('EAN/GTIN')))
+        if not v:
+            continue
+        n_vidal += 1
+        avant = s(l.get('Statut commercial'))
+        if v[1] == 'Commercialisé':
+            if not avant:
+                l['Statut commercial'] = 'Commercialisé (VIDAL)'
+            continue
+        n_arret += 1
+        n_arret_sans += not s(l.get('Liste INCI complète (ordre officiel)'))
+        l['Statut commercial'] = ('Plus commercialisé — VIDAL : présentation « ' + v[3][:80] + ' » ' + v[1].lower()
+                                  + (f', arrêt de commercialisation le {v[2]}' if v[2] else '') + ' (' + v[4] + ')'
+                                  + (f' [statut d\'origine : {avant}]' if avant and 'VIDAL' not in avant else ''))
     for l in lignes:
         l['Pays (préfixe GS1 du code-barres)'] = pays_code(l.get('EAN/GTIN'))
         a = analyser(s(l.get('Liste INCI complète (ordre officiel)')))
@@ -432,6 +456,9 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
          sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION PARAPHARMACIE EN LIGNE')],
         ['   dont trouvées par le nom du produit (même marque, même nom, autre format ou page sans code-barres)',
          sum(1 for l in lignes if l['Statut qualité'] == 'COMPOSITION RAPPROCHÉE PAR LE NOM')],
+        ['Produits retrouvés dans VIDAL (même code-barres)', n_vidal],
+        ['   dont plus commercialisés (présentation supprimée chez VIDAL)', n_arret],
+        ['      dont sans composition (inutile de la chercher)', n_arret_sans],
         ['Codes-barres proposés aux fiches Massyl (à confirmer)', len(propose)],
         ['Codes-barres trouvés par la composition (marque, nom et composition identiques)', n_compo],
         ['   dont validés (sûrs) et passés dans EAN/GTIN', n_valide],
