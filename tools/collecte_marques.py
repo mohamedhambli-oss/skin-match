@@ -175,7 +175,7 @@ def export(*dossiers):
                 continue  # ligne en cours d'écriture
             d = json.loads(l)
             inci = nettoie_inci(propre(d.get('inci', '')))   # description, liste coupée, coffret → écarté
-            if len(re.split(r'[,;•](?!\d)', inci)) < 5:
+            if not inci:                                      # (au moins 5 ingrédients, séparés par , ; • ou .)
                 continue
             if not d.get('ean') and site in MARQUE_SANS_CODE:
                 sans.append((MARQUE_SANS_CODE[site], re.sub(r'\s*\|.*$', '', d['nom']).strip('* '), inci, d['url']))

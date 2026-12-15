@@ -248,7 +248,7 @@ def inci_valide(t):
     t = (t or '').strip()
     if not t or re.search(r'(\.\.\.|…)\s*$', t) or re.search(r'(\.\.\.|…)\s*[,;]', t):
         return False                                   # liste coupée par le site
-    items = [x.strip() for x in re.split(r'[,;•·]|\s[-–]\s|\.\s+(?=[A-Z])', t) if x.strip()]
+    items = [x.strip() for x in re.split(r'[,;•·]|\s[-–]\s|\s\.\s|\.\s+(?=[A-Za-z])', t) if x.strip()]
     if len(items) < 5:
         return False
     if re.search(r"(?i)se r[ée]f[ée]rer|voir (?:la|l')? ?(?:liste|emballage|étui|boîte)|sur l'emballage|sur la boîte|liste compl[èe]te|lisez l'emballage", t):
