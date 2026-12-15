@@ -71,7 +71,7 @@ res=[];stats=collections.Counter()
 cibles=[x for x in rows if x[c['Origine']]=='Liste parapharmacie' and (not x[CI] or x[c['Statut qualité']]==PAR_NOM)]
 for x in cibles:
     lib=x[c['Libellé parapharmacie']] or x[c['Nom officiel']] or ''
-    mq=cle_marque(x[c['Marque']] or '')
+    mq=cle_marque(x[c['Marque']] or (lib.split() or [''])[0])
     mm=re.findall(r'[a-z0-9]{3,}',mq)
     if not mm: stats['sans marque']+=1;continue
     cand=set(par.get(mm[0],[]))
