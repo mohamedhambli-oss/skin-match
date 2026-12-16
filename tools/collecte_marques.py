@@ -190,6 +190,13 @@ def export(*dossiers):
                     cand[e].append((inci, d['nom'], d['url']))
     from codes_barres_par_composition import ingr, ressemblance
     PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde|jevaismieuxmerci|amicafarmacia'
+    # Compositions retenues au lot précédent (COMPO_PRECEDENTES = ancien compositions_marques.tsv) : départage des égalités
+    prec = {}
+    if os.environ.get('COMPO_PRECEDENTES') and os.path.exists(os.environ['COMPO_PRECEDENTES']):
+        for l in open(os.environ['COMPO_PRECEDENTES'], encoding='utf-8').read().split('\n')[1:]:
+            c = l.split('\t')
+            if len(c) >= 2 and c[1]:
+                prec[c[0]] = ingr(c[1])
     out = {}
     for e, v in cand.items():
         if len({cle(x[0]) for x in v}) == 1:
@@ -220,8 +227,14 @@ def export(*dossiers):
         else:
             groupes.sort(key=len, reverse=True)
             if len(groupes) > 1 and len(groupes[0]) == len(groupes[1]):
-                rejets.append((e, lib[e], ' / '.join(x[1] for x in v)))
-                continue
+                # À égalité, la version déjà retenue au lot précédent reste (rien ne prouve qu'elle soit fausse) ;
+                # sans version précédente, on écarte.
+                p = [g for g in groupes if len(g) == len(groupes[0]) and e in prec
+                     and any(ressemblance(I[k], prec[e]) >= 0.9 for k in g)]
+                if len(p) != 1:
+                    rejets.append((e, lib[e], ' / '.join(x[1] for x in v)))
+                    continue
+                groupes = p
             g = groupes[0]
             k = max(g, key=lambda k: len(I[k]))
         out[e] = v[k]
