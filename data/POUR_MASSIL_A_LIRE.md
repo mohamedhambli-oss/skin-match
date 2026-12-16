@@ -45,4 +45,4 @@ Ces fiches ont un code-barres faux, parce que le même code a été attribué à
 
 ## Une fois rempli
 
-Renvoyer les fichiers remplis sans modifier les autres colonnes (ID produit, code-barres). Elles servent à réintégrer automatiquement les réponses dans le catalogue. Les allergènes et les alertes grossesse sont alors recalculés tout seuls.
+Renvoyer les fichiers remplis sans modifier les autres colonnes (ID produit, code-barres). Elles permettent de réintégrer les réponses dans le catalogue, puis de recalculer les allergènes et les alertes grossesse avec l'outil existant.
