@@ -251,7 +251,7 @@ def nettoie_inci(t):
     t = re.sub(r"(?is)[\s,.;]*\b(?:(?:tube|flacon|pot)\s+(?:de\b|pompe|airless|\d)|sans parab[eè]nes?\b|contenance\b).*$", '', t).strip()
     # liste qui commence par une phrase de la fiche (« eau claire, Une à deux utilisations par semaine… ») : écartée
     tete = ' '.join(re.split(r'[,;•·⚫]|\.\s', t)[:2])[:120]
-    if _PROSE.search(tete) or re.search(r"(?i)\b(une|par|recommand[ée]e?s?|semaine|vous|votre)\b", tete):
+    if _PROSE.search(tete) or re.search(r"(?i)\b(une|par|recommand[ée]e?s?|semaine|vous|votre)\b|^(?:de|du|des|d')\s|^d'|^actifs? cl", tete):
         return ''
     return t if inci_valide(t) else ''
 
