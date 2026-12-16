@@ -374,6 +374,16 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
     # (accord de l'utilisateur). S'il est déjà porté par une autre ligne, c'est le même produit :
     # les deux lignes sont fusionnées (aucune information perdue, la ligne gardée complète l'autre).
     n_compo = n_valide = n_fusion = 0
+    # Code validé dans le catalogue précédent (CATALOGUE_PRECEDENT) : il reste le code officiel de la fiche ;
+    # l'ordre des codes trouvés change d'un lot à l'autre selon les pages lues (sinon les codes oscillent).
+    code_avant = {}
+    if os.environ.get('CATALOGUE_PRECEDENT') and os.path.exists(os.environ['CATALOGUE_PRECEDENT']):
+        _r = load_workbook(os.environ['CATALOGUE_PRECEDENT'], read_only=True)['Catalogue'].iter_rows(values_only=True)
+        _h = list(next(_r))
+        for _x in _r:
+            if _x[_h.index('ID produit')] and _x[_h.index('EAN/GTIN')] and \
+                    str(_x[_h.index('Ressemblance')] or '').startswith('code validé'):
+                code_avant[str(_x[_h.index('ID produit')])] = norm(str(_x[_h.index('EAN/GTIN')]))
     ean_de = {norm(l['EAN/GTIN']): l for l in lignes if s(l.get('EAN/GTIN'))}
     fusionnees = set()
     for l in lignes:
@@ -382,6 +392,9 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             continue
         n_compo += 1
         codes = c[1].split(';')
+        av = code_avant.get(s(l.get('ID produit')))
+        if c[2] == 'sûr' and av and av != norm(codes[0]):
+            codes = [av] + [x for x in codes if norm(x) != av]
         autre = ean_de.get(norm(codes[0]))
         conflit = ''
         if c[2] == 'sûr' and autre is not None and autre is not l:
