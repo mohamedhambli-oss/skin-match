@@ -22,9 +22,12 @@ SORTIE = os.path.join(ROOT, 'data', 'codes_barres_par_composition.tsv')
 
 
 def ingr(inci):
-    t = [inorm(x) for x in re.split(r'[,;\n•·]+|\.\s+|\s[-–]\s', inci or '')]
+    # renvois de note (« Glycerin [2] », « Glycerin** », « ° ») et mots collés (« Cetearylalcohol ») :
+    # simple écriture différente d'une même liste, ignorée pour comparer deux compositions
+    inci = re.sub(r'\[[^\]]{0,6}\]|[*°¹²³]+', '', inci or '')
+    t = [inorm(x) for x in re.split(r'[,;\n•·]+|\.\s+|\s[-–]\s', inci)]
     t = [re.sub(r'^(aqua water|water aqua|aqua|water|eau)( eau| water| aqua)*$', 'aqua', x) for x in t if len(x) > 1]
-    return t
+    return [x.replace(' ', '').replace('-', '') for x in t]
 
 
 def ressemblance(a, b):
