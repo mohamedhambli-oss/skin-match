@@ -301,6 +301,8 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
             inci, url = marques_dump[e]
             para = re.search(r'pharma|atida|cocooncenter|illico|parashop|lookfantastic|lasante|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde', url)
             l['Liste INCI complète (ordre officiel)'] = inci
+            for c in analyser(inci):      # « Indéterminé (INCI absente) » de la fiche d'origine : refait plus bas
+                l[c] = ''
             l['Source INCI'] = ('Parapharmacie en ligne (même code-barres) : ' if para else 'Site officiel de la marque : ') + url
             l['Statut qualité'] = 'COMPOSITION PARAPHARMACIE EN LIGNE' if para else 'COMPOSITION SITE OFFICIEL'
 
