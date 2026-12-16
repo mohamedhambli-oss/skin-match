@@ -189,7 +189,7 @@ def export(*dossiers):
                 else:
                     cand[e].append((inci, d['nom'], d['url']))
     from codes_barres_par_composition import ingr, ressemblance
-    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde'
+    PARA = r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde|jevaismieuxmerci|amicafarmacia'
     out = {}
     for e, v in cand.items():
         if len({cle(x[0]) for x in v}) == 1:

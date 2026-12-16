@@ -266,7 +266,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         statut = 'COMPOSITION NON VÉRIFIÉE' if inci else 'À COMPLÉTER'
         if not inci and e in marques_dump:
             inci, url = marques_dump[e]
-            if re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde', url):
+            if re.search(r'pharma-gdd|pharmashopi|atida|cocooncenter|illicopharma|1001pharmacies|easyparapharmacie|parapharmanet|mapara|parashop|pharmavie|universpharmacie|lookfantastic|lasante|parapharmacie-et-medicament|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde|jevaismieuxmerci|amicafarmacia', url):
                 source, statut = 'Parapharmacie en ligne (même code-barres) : ' + url, 'COMPOSITION PARAPHARMACIE EN LIGNE'
             else:
                 source, statut = 'Site officiel de la marque : ' + url, 'COMPOSITION SITE OFFICIEL'
@@ -299,7 +299,7 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         e = norm(s(l.get('EAN/GTIN')))
         if l.get('Origine') == 'Massyl' and not s(l.get('Liste INCI complète (ordre officiel)')) and e in marques_dump:
             inci, url = marques_dump[e]
-            para = re.search(r'pharma|atida|cocooncenter|illico|parashop|lookfantastic|lasante|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde', url)
+            para = re.search(r'pharma|atida|cocooncenter|illico|parashop|lookfantastic|lasante|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde|jevaismieuxmerci|amicafarmacia', url)
             l['Liste INCI complète (ordre officiel)'] = inci
             for c in analyser(inci):      # « Indéterminé (INCI absente) » de la fiche d'origine : refait plus bas
                 l[c] = ''
