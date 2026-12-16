@@ -237,6 +237,16 @@ def export(*dossiers):
                 groupes = p
             g = groupes[0]
             k = max(g, key=lambda k: len(I[k]))
+        # Stabilité : si la version du lot précédent fait partie du groupe retenu, on la garde
+        # (une autre page du même groupe peut être traduite, raccourcie ou mêlée de texte),
+        # sauf si une page complète le début de la liste (liste précédente coupée au début).
+        if e in prec:
+            proches = [j for j in g if ressemblance(I[j], prec[e]) >= 0.9 or tronquee(I[j], prec[e])]
+            if proches:
+                n = len(prec[e])
+                plus = [j for j in proches if len(I[j]) > n and I[j][-n:] == prec[e]]
+                k = max(plus, key=lambda j: len(I[j])) if plus else \
+                    max(proches, key=lambda j: (ressemblance(I[j], prec[e]), I[j] == prec[e]))
         out[e] = v[k]
 
     def ligne(*x):

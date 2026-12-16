@@ -247,6 +247,12 @@ def nettoie_inci(t):
             if len(_VOLUME.findall(queue)) >= 2:
                 return ''                              # « Conditionnement : crème 200 ml, crème 75 ml… » : un coffret
             t = t[:m.start()].strip()
+    # texte de la fiche collé après la liste (« … Tocopherol. Tube de 50 ml », « Flacon pompe », « Sans paraben »)
+    t = re.sub(r"(?is)[\s,.;]*\b(?:(?:tube|flacon|pot)\s+(?:de\b|pompe|airless|\d)|sans parab[eè]nes?\b|contenance\b).*$", '', t).strip()
+    # liste qui commence par une phrase de la fiche (« eau claire, Une à deux utilisations par semaine… ») : écartée
+    tete = ' '.join(re.split(r'[,;•·⚫]|\.\s', t)[:2])[:120]
+    if _PROSE.search(tete) or re.search(r"(?i)\b(une|par|recommand[ée]e?s?|semaine|vous|votre)\b", tete):
+        return ''
     return t if inci_valide(t) else ''
 
 
