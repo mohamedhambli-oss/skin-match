@@ -153,9 +153,9 @@ def export(*dossiers):
     # composition absente, ou seulement celle d'Open Beauty Facts (non vérifiée) → on cherche mieux.
     lib, manque = {}, set()
     for r in rows:
-        if r[iO] == 'Liste parapharmacie':
+        if r[iO] == 'Liste parapharmacie' or (r[iO] == 'Massyl' and r[iE] and not r[iI]):
             e = str(r[iE] or '').zfill(13)
-            lib[e] = r[iL] or ''
+            lib[e] = r[iL] or r[h.index('Nom officiel')] or ''
             if not r[iI] or r[iS] in ('COMPOSITION SITE OFFICIEL', 'COMPOSITION PARAPHARMACIE EN LIGNE') or \
                     str(r[iSrc] or '').startswith('Open Beauty Facts'):
                 manque.add(e)

@@ -295,6 +295,14 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
     for l in lignes:
         if s(l.get('Liste INCI complète (ordre officiel)')).lower().startswith('composition inci non v'):
             l['Liste INCI complète (ordre officiel)'] = ''
+        # fiche Massyl sans composition : celle relevée en ligne pour le même code-barres
+        e = norm(s(l.get('EAN/GTIN')))
+        if l.get('Origine') == 'Massyl' and not s(l.get('Liste INCI complète (ordre officiel)')) and e in marques_dump:
+            inci, url = marques_dump[e]
+            para = re.search(r'pharma|atida|cocooncenter|illico|parashop|lookfantastic|lasante|1000farmacie|farmacosmo|redcare|beautysuccess|ecco-verde', url)
+            l['Liste INCI complète (ordre officiel)'] = inci
+            l['Source INCI'] = ('Parapharmacie en ligne (même code-barres) : ' if para else 'Site officiel de la marque : ') + url
+            l['Statut qualité'] = 'COMPOSITION PARAPHARMACIE EN LIGNE' if para else 'COMPOSITION SITE OFFICIEL'
 
     # Produits parapharmacie sans composition : celle d'une fiche Massyl / app du MÊME produit dans un autre format
     # (même marque, noms compatibles, ressemblance ≥ 0,75, meilleure proposition unique). Proposée, jamais recopiée
