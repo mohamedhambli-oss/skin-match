@@ -199,10 +199,16 @@ def export(*dossiers):
         # (« Water (aqua) » / « Aqua », majuscules, astérisques…). Le site de la marque fait foi ;
         # sinon la version donnée par le plus de sites l'emporte ; à égalité, on écarte.
         I = [ingr(x[0]) for x in v]
+
+        def tronquee(a, b):
+            """Une liste n'est que le début ou la fin de l'autre (site qui coupe la liste) : même produit."""
+            c, l = (a, b) if len(a) < len(b) else (b, a)
+            return len(c) >= 5 and len(c) < len(l) and (l[:len(c)] == c or l[-len(c):] == c)
+
         groupes = []
         for k in range(len(v)):
             for g in groupes:
-                if ressemblance(I[g[0]], I[k]) >= 0.9:
+                if ressemblance(I[g[0]], I[k]) >= 0.9 or tronquee(I[g[0]], I[k]):
                     g.append(k)
                     break
             else:

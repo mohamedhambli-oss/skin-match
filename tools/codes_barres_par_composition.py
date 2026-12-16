@@ -27,7 +27,8 @@ def ingr(inci):
     inci = re.sub(r'\[[^\]]{0,6}\]|[*°¹²³]+', '', inci or '')
     t = [inorm(x) for x in re.split(r'[,;\n•·]+|\.\s+|\s[-–]\s', inci)]
     t = [re.sub(r'^(aqua water|water aqua|aqua|water|eau)( eau| water| aqua)*$', 'aqua', x) for x in t if len(x) > 1]
-    return [x.replace(' ', '').replace('-', '') for x in t]
+    t = [x.replace(' ', '').replace('-', '') for x in t]
+    return [x for x in t if not re.match(r'^fil\d', x)]   # code formule Pierre Fabre « FIL.1754.V00 »
 
 
 def ressemblance(a, b):
