@@ -290,6 +290,12 @@ def main(massyl_xlsx, pharma_xlsx, sortie=SORTIE):
         lignes.append(d)
         vus.add(e)
 
+    # « Composition INCI non vérifiée » (texte d'attente de la base Massyl) n'est pas une composition :
+    # la case est vidée pour que le produit soit cherché comme les autres
+    for l in lignes:
+        if s(l.get('Liste INCI complète (ordre officiel)')).lower().startswith('composition inci non v'):
+            l['Liste INCI complète (ordre officiel)'] = ''
+
     # Produits parapharmacie sans composition : celle d'une fiche Massyl / app du MÊME produit dans un autre format
     # (même marque, noms compatibles, ressemblance ≥ 0,75, meilleure proposition unique). Proposée, jamais recopiée
     # dans la colonne officielle : à valider avant usage pour les allergies.
