@@ -47,7 +47,7 @@ GROUPES = [  # mots qui distinguent deux produits voisins de la même gamme
     (r'\b(yeux|eyes?|regard)\b', r'\b(levres?|lips?)\b', r'\b(mains?|hands?)\b', r'\b(corps|body)\b',
      r'\b(pieds?|feet|foot)\b'),
 ]
-PRESENCE = [r'\b(teinte?e?s?|teint|tein|tinted|colou?r\w*|unifiant)\b', r'\b(enfants?|kids?|bebes?|baby|pediatri\w*|ped)\b',
+PRESENCE = [r'\b(teintee?s?|tinted|colou?r\w*)\b|(?<!\ble )(?<!\bdu )(?<!\bvotre )(?<!\bvotre )(?<!\bl )\b(teinte|teint|tein)\b', r'\b(enfants?|kids?|bebes?|baby|pediatri\w*|ped)\b',
             r'\b(hommes?|men)\b', r'\b(mineral\w*)\b', r'\b(sans parfum|non parfume\w*|fragrance free)\b']
 
 
