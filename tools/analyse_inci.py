@@ -232,6 +232,8 @@ def nettoie_inci(t):
     """Liste INCI débarrassée d'une phrase ajoutée par le site à la fin (« Cette liste… », « Lisez l'emballage… »),
     ou '' si le texte n'est pas une vraie liste INCI complète."""
     t = (t or '').strip()
+    # titre repris en tête de liste (« Ingrédients (INCI), Helianthus… », « Composition (INCI) : … »)
+    t = re.sub(r"(?i)^(?:ingr[ée]dients?|composition|inci)(?:\s*\(inci\))?\s*[:,.]\s*", '', t)
     # mention légale de fin de liste COMPLÈTE (« Nos formules pouvant évoluer, reportez-vous aussi à l'emballage… »),
     # précédée parfois du code formule « [V2504A] » : on la retire (≠ « La liste complète figure sur l'emballage »)
     t = re.sub(r"(?is)[\s,.;]*(\[[A-Z0-9/.-]{3,12}\])?\s*\*?\s*(nos formules|les formules|formules? susceptibles?|"
