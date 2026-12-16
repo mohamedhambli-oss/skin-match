@@ -65,7 +65,11 @@ for f in [f for d in DOSSIERS for f in glob.glob(os.path.join(d,'out_*.jsonl'))]
         if not l.endswith('\n'): continue  # ligne en cours d'écriture
         d=json.loads(l)
         inc=nettoie_inci(d.get('inci') or '')   # description, liste coupée, coffret → écarté
-        if inc and len(ingr(inc))>=5: src.append((SITE.get(s,'')+' '+d.get('nom',''),inc,d['url']))
+        if inc and len(ingr(inc))>=5:
+            pre=SITE.get(s,'')
+            if s=='www.beautysuccess.fr':   # le nom de la page n'a pas la marque : elle est dans l'adresse
+                pre=re.sub(r'^(soin|solaire|corps|bain)-|-[0-9a-z]{9,10}$','',d['url'].rsplit('/',1)[1]).replace('-',' ')
+            src.append((pre+' '+d.get('nom',''),inc,d['url']))
 par=collections.defaultdict(list)
 for i,(n,_,_) in enumerate(src):
     for w in set(re.findall(r'[a-z0-9]{3,}',plat(n))): par[w].append(i)
