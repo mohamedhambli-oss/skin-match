@@ -1,0 +1,57 @@
+ID produit	Code-barres	Fiabilité	Sources
+PRD-000295	3337875419802	sûr	Vidal ; Redcare ; Pharma GDD ; E.Leclerc
+PRD-000313	3337875674423	sûr	Vidal (100 ml) ; E.Leclerc ; Easypara
+PRD-000314	3337875674409	sûr	Vidal (100 ml) ; Redcare
+PRD-000323	3337871318697	sûr	Vidal (100 ml) ; Redcare
+PRD-000476		introuvable	gel 40 ml : aucun EAN publié trouvé
+PRD-000479	4005800342813	sûr	Vidal (400 ml) ; Universpara ; E.Leclerc
+PRD-000482	4005800365454	sûr	Vidal (40 ml) ; Redcare ; Pharma GDD
+PRD-000484	4005800383052	sûr	Pharmashopdiscount ; Pharmashopi (50 ml) ; liste parapharmacie « HYAL-FILL+LONGE SOIN J SPF30 50ML »
+PRD-000486	4005800109058	sûr	Pharmacie des Drakkars ; Univers Pharmacie ; liste parapharmacie (ex-SPF25)
+PRD-000488	4005800109133	sûr	Redcare ; La Santé ; Galaxus
+PRD-000489	4005800109171	sûr	Redcare ; Pharmacie des Drakkars
+PRD-000491	4005800323713	sûr	Vidal (15 ml) ; Universpara ; La Santé
+PRD-000492	4005800213014	sûr	Vidal (50 ml) ; Pharmaleo ; Pharma GDD
+PRD-000495	4005800210617	sûr	Vidal (2x15 ml) ; Redcare ; Pharma GDD
+PRD-000498	4005800213113	sûr	Universpara ; Pharma GDD ; La Santé (Redcare BE : 4005900552372)
+PRD-000505	4005800078002	sûr	Vidal (40 ml) ; Univers Pharmacie
+PRD-000506	4005800280788	sûr	Vidal (tube 200 ml, page Eucerin « baume-200ml ») ; 400 ml = 4005900791047
+PRD-000507	4005800213861	sûr	Vidal (400 ml) ; Redcare
+PRD-000509	4005800150135	probable	Vidal (400 ml) ; Pharma GDD ; Pharmashopdiscount (Redcare : retiré)
+PRD-000511		introuvable	recharge jour SPF30 : aucun EAN publié (pot = 4005800313639, Vidal)
+PRD-000512	4005800313578	à vérifier	Pharma GDD (pot ou recharge ?)
+PRD-000513	4005800380389	probable	Redcare (recharge rosé)
+PRD-000514	4005800328756	sûr	Vidal (200 ml) ; Redcare
+PRD-000515	4005800323843	sûr	Vidal (50 ml) ; Redcare ; Easypara
+PRD-000516	4005800287510	sûr	Vidal (75 ml) ; Redcare ; La Santé ; Open Beauty Facts
+PRD-000518	4005800313639	probable	Vidal (pot 50 ml)
+PRD-000519	4005800256486	à vérifier	Redcare (La Santé donne 4005800313608)
+PRD-000523	4005800294945	sûr	Redcare (50 ml) ; liste parapharmacie « 3X EFFECT SOIN JR SPF30 50ML »
+PRD-000524	4005800294778	sûr	Universpara ; Pharma GDD ; Open Beauty Facts
+PRD-000527	4005800294884	sûr	Redcare ; La Santé ; Pharma GDD (30 ml)
+PRD-000528		introuvable	aucun EAN publié trouvé
+PRD-000529	4005900990303	à vérifier	Pharmashopdiscount seul
+PRD-000534	4005800134661	sûr	Redcare ; Pharma GDD ; Pharmashopdiscount (ancien code Vidal : 4005800017360)
+PRD-000535	4005900599988	sûr	Redcare ; La Santé (100 ml)
+PRD-000536	4005800355288	sûr	Redcare ; Pharma GDD (400 ml)
+PRD-000537		introuvable	format 750 ml introuvable en France (recharge vendue en Allemagne seulement)
+PRD-000538		introuvable	format 750 ml introuvable en France (400 ml = 4005800631221 ; 1 L = 4005800631191)
+PRD-000539	4005800630750	sûr	Redcare ; Pharma GDD ; Pharmashopdiscount (1 L)
+PRD-000541	4006000024646	probable	Redcare ; Pharmacie des Drakkars (ancien : 4005900725110)
+PRD-000542	4005800357404	sûr	Redcare ; Pharma GDD ; Cocooncenter ; liste parapharmacie
+PRD-000545	4005800340703	probable	Redcare (200 ml)
+PRD-000546	4005800027932	sûr	Redcare ; E.Leclerc (200 ml)
+PRD-000547	4005800300783	sûr	Vidal ; Universpara ; liste parapharmacie
+PRD-000552	4005900686367	à vérifier	Pharmacodel ; Redcare (avec 4005800376078)
+PRD-000553		introuvable	le code 4005800376078 cité par Redcare est celui du gel-crème Sensitive Protect (liste parapharmacie) : écarté
+PRD-000555	4005800376016	à vérifier	liste parapharmacie « SUN OIL CONTR TRANSP SPF50+ 200ML » (version allemande : 4005800309854)
+PRD-000556	4005800126253	probable	Vidal (aérosol 200 ml)
+PRD-000557	4005800024146	sûr	Redcare ; Univers Pharmacie ; Vidal (250 ml)
+PRD-000558	4005800346057	à vérifier	Pharma GDD ; Pharmacie des Drakkars (Pharmacodel donne 4005800387623 pour la pompe)
+PRD-000559	4005800346880	probable	Pharma GDD (variante recharge 400 ml)
+PRD-000560	4005800024146	probable	même produit que PRD-000557 (Émollient 10 % 250 ml renommé) : doublon probable
+PRD-000561	4005800061691	à vérifier	Open Beauty Facts « Baume Lèvres Calmant 10 ml » (Redcare donne 3401598487377)
+PRD-000562	4005800034428	sûr	Universpara ; Redcare ; liste parapharmacie (100 ml)
+PRD-000564	4005800034329	sûr	Redcare ; Universpara ; Pharma GDD ; Vidal ; liste parapharmacie
+PRD-000565	4005800024245	probable	Univers Pharmacie ; Pharmacie des Drakkars ; Redcare (Vidal donne aussi 4005800387562)
+PRD-000566	4005800220203	sûr	Vidal (75 ml) ; La Santé ; Boticinal
